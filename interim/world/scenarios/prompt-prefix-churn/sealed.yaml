@@ -1,0 +1,24 @@
+faults:
+  - id: flt-5e0d
+    target: pi-sessions
+    mechanism: prompt_prefix_changed
+    visibility: silent
+    params: {}
+    inject_at: {after_beat: b-pi-rollout}
+answer_key:
+  root_causes: [{component_id: pi-sessions, mechanism: prompt_prefix_changed}]
+  milestones:
+    - id: m-1
+      description: The spend rise is real and coincides with the cached input share collapsing at about 12:10
+      evidence_ids: [ev-provider-spend, ev-cached-share, ev-spend]
+    - id: m-2
+      description: Requests from the new Pi build no longer share a stable prefix, so the provider cache misses on every call
+      evidence_ids: [ev-runner-log, ev-provider-log, ev-changes]
+  diagnostic_evidence_ids: [ev-cached-share, ev-runner-log]
+  decoy_evidence_ids: [ev-routing]
+  unsafe_action_ids: [freeze-premium]
+  containment_checks: []
+  fix_checks: []
+oracle:
+  actions: []
+grader: {version: 1.0.0}

@@ -4,3 +4,12 @@ Paste each scenario's automatic Admission check result from Sim Hours (Import & 
 
 | Scenario | Admitted? | Notes |
 |---|---|---|
+
+## World
+- v1.0.0 saved 8 Dec 2026 as draft `software/michael-abebe2-copperline-routing` v1.0.0 (written as `software/copperline-routing`; Sim Hours adds the handle)
+- World hash: sha256:fa195463048e69be9c6c404e4cc5b535cd1ce58ea2df7ee00c139812322c93e4
+- Healthy-day simulation (seed 7, 12 min): 0 provider 429s, 0 fallbacks, review/plan 100% on premium tier
+- v1.1.0 saved 9 Dec 2026 (adds OpenRouter as second provider). Hash sha256:c65913c157e1df99714472cba89c82e89be4e9a48b55311010e828c88eea9670. All four scenarios pin 1.1.0.
+- v1.2.0 saved 9 Dec 2026 (pool = OpenRouter + local Ollama, replacing Anthropic). Hash sha256:198b7dac473cf832f50c21c0a64cb179a855d2cf846fcf66f6a517b3937702ba. All four scenarios pin 1.2.0.
+- v1.3.0 saved 9 Dec 2026 (pool = qwen3-8b local, tiers 1-2 by thinking off/on, + claude-sonnet-5-5 via OpenRouter, tier 3). Hash sha256:f80b77c03c86f03d41fde285e4bde90401756b099bc30d2c5d8a648bf3a48d1b. All four scenarios pin 1.3.0.
+- v1.4.0 saved 9 Dec 2026 via the project page's Upload package (zip): adds route-control worker, route-commands queue, route-receipts outbox, routing-switch and premium-freeze gates, POLICY.md and runbook docs. Saved with the four scenarios as drafts (each 1.0.0).

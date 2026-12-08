@@ -12,6 +12,9 @@ A Pi plugin that routes between models, prices every switch against the prompt c
 - [x] Agent adapter: Harbor built-in agent `pi` (harbor run -a pi); confirm Pi version via harbor agent schema pi
 - [ ] Credit for any forked code (e.g. pi-jev-router, MIT), with my own parts marked
 
+## Credits
+- Engine C uses **Arch-Router-1.5B** (katanemo/Arch-Router-1.5B.gguf, Q4_K_M), Katanemo Models are licensed under the DigitalOcean Community License, Copyright 2026 DigitalOcean, LLC. All Rights Reserved. Built with DigitalOcean. Used for non-commercial coursework; the model file is not redistributed in this repo.
+
 ## Layout
 | Path | Purpose |
 |---|---|

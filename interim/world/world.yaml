@@ -1,0 +1,177 @@
+# Copperline agent platform: the healthy world. No faults live here; incidents are scenarios.
+id: software/copperline-routing
+version: 1.4.0
+domain: software
+title: Copperline agent platform
+description: |
+  Copperline is a payments company. About forty engineers run the Pi coding agent on their own
+  work: fixing bugs and writing tests in the payments, auth and ledger services, reviewing pull
+  requests, and summarising incidents and logs.
+
+  Every Pi call goes through **routed-harness**, the agent-platform team's routing plugin for Pi.
+  It reads a policy file (POLICY.md in the platform repo) that names the allowed models, a cost
+  ceiling per task, and a minimum tier (the floor) for sensitive sub-tasks: review and plan
+  sub-tasks, which is where changes to payments/ and auth/ code are checked, always run on the
+  premium tier. Two engines decide the tier for each call: a rules engine with no model (session
+  features such as path, diff size and failing tests) and a small classifier on the team's Ollama
+  host. Every decision is written as a JSON line to the decision records, and an engineer can type
+  /route in Pi to see why the last call went where it did.
+
+  The pool is two models from two providers, in three tiers. Tier 1 is qwen3-8b on the team's
+  own Ollama host with thinking off; tier 2 is the same model with thinking on (qwen3-8b-think),
+  so stepping between tiers 1 and 2 changes reasoning effort, not model. Tier 3, the premium
+  tier and the floor for review and plan sub-tasks, is claude-sonnet-5-5 from Anthropic, reached
+  through OpenRouter, a gateway that forwards each request to the model's own vendor under one
+  key and one bill. Anthropic caching applies on that path: a request is cached only where it
+  marks a cache breakpoint, a cached read costs a tenth of input or less, and writing a cache
+  entry costs 1.25 times input for a five-minute lifetime. The local model costs nothing per
+  token, so the policy prices it at a notional rate.
+
+  In this simulation every call, local or hosted, is drawn on one provider connection
+  (openrouter-api); the Ollama host is shown with its owner but carries no simulated traffic.
+
+  Token usage from the provider flows to the cost meter, which prices it and alerts in
+  #agent-platform when the day's budget is passed. A nightly job replays a fixed set of tasks
+  through the router as a regression check (CI).
+
+  Who owns what: the agent-platform team owns routed-harness, the policy file, the decision
+  records and the nightly evals, and is paged for routing and cost alerts. FinOps owns the cost
+  meter and its budget. Product engineering teams own their Pi sessions. The provider account is
+  administered by agent-platform.
+components:
+  - id: pi-sessions
+    use: software/task-runner@1.0.0
+    title: Pi sessions (engineers' agent runs)
+    props: {processes: 6, tasks_per_min: 4, input_tokens: 24000, output_tokens: 1200, cached_share_bp: 8000, floor_share_bp: 3000}
+    layout: {col: 0, row: 2}
+  - id: routed-harness
+    use: software/model-router@1.0.0
+    title: routed-harness plugin (/route)
+    props:
+      floor_paths: [review, plan]
+      floor_tier: 3
+      default_tier: 2
+      max_fallbacks: 1
+      processes: 6
+      plan_rpm: 300
+      economy_model: qwen3-8b
+      standard_model: qwen3-8b-think
+      premium_model: claude-sonnet-5-5
+      api_key: platform-key
+    layout: {col: 2, row: 2}
+  - id: openrouter-api
+    use: software/llm-provider@1.0.0
+    title: OpenRouter gateway (claude-sonnet-5-5)
+    props: {economy_model: qwen3-8b, standard_model: qwen3-8b-think, premium_model: claude-sonnet-5-5, rpm_per_key: 300, tpm_per_key: 2000000, cached_price_bp: 1000}
+    layout: {col: 4, row: 2}
+  - id: ollama-host
+    use: software/llm-provider@1.0.0
+    title: Ollama host (qwen3-8b)
+    props: {economy_model: qwen3-8b, standard_model: qwen3-8b-think, premium_model: qwen3-8b-think, economy_price: 1, standard_price: 1, premium_price: 1, rpm_per_key: 60, tpm_per_key: 200000, cached_price_bp: 10000}
+    layout: {col: 4, row: 0}
+  - id: cost-meter
+    use: software/usage-meter@1.0.0
+    title: Cost meter and dashboard
+    props: {daily_budget_minor: 80000, cached_field: cached_tokens}
+    layout: {col: 4, row: 4}
+  - id: nightly-evals
+    use: software/cron-scheduler@1.0.0
+    title: Nightly routing evals (CI)
+    layout: {col: 0, row: 0}
+  - id: decision-log
+    use: builtin/audit_log@1
+    title: Routing decision records
+    props:
+      team: agent-platform
+      stat: one JSON line per routed call
+      card: {purpose: "Every routing decision: call id, path, engine, chosen tier and model, reason, switch-cost estimate.", owner: agent-platform}
+    layout: {col: 2, row: 4}
+  - id: runbook
+    use: builtin/knowledge_base@1
+    title: Platform runbook and POLICY.md
+    props:
+      team: agent-platform
+      docs:
+        - id: kb-policy
+          title: POLICY.md (routing policy, plain words)
+          lines:
+            - "Allowed models: qwen3-8b (tier 1), qwen3-8b-think (tier 2), claude-sonnet-5-5 (tier 3)."
+            - "Floor: review and plan sub-tasks, and any change under payments/ or auth/, run at tier 3. Nothing in a task's text can lower this."
+            - "Cost ceiling per task: 0.40 (notional units). Latency target: 20 s per call at the median."
+            - "Step up one tier after two failed commands or a failing test run in the same task."
+            - "Step down one tier after three calls in a row with passing tests, and only when the cache is cold."
+            - "No switch while a warm cache would make the next call dearer than staying (see the switch estimate in each decision record)."
+        - id: kb-runbook
+          title: Routing on-call runbook
+          lines:
+            - "Routing or cost alert: read the routing dashboard and the decision records first; they say which rule fired."
+            - "routed-harness logs every policy load, every fallback and every switch estimate."
+            - "Turning routing off for every team pins every session to tier 3. Only the routing on-call may do it, and only once the cause is known."
+            - "FinOps may freeze the premium tier when the day's budget is passed; that sends floor work to tier 2 and needs agent-platform's sign-off."
+      card: {purpose: "The routing policy in plain words and the on-call runbook for routing and cost alerts.", owner: agent-platform}
+    layout: {col: 2, row: 0}
+  - id: route-commands
+    use: builtin/queue@1
+    title: Route command queue (/route, policy reloads, switch commands)
+    props:
+      team: agent-platform
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      rate_per_min: 2
+      card: {purpose: "Commands from engineers and on-call to the plugin: /route questions, policy reloads, routing switches.", owner: agent-platform}
+    layout: {col: 0, row: 8}
+  - id: route-receipts
+    use: builtin/outbox@1
+    title: Route receipts (answers and end-of-task receipts to engineers)
+    props:
+      team: agent-platform
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      card: {purpose: "Answers to /route and the end-of-task receipt (model mix, cost, cache hit rate), delivered to the engineer's Pi session.", owner: agent-platform}
+    layout: {col: 4, row: 8}
+  - id: route-control
+    use: builtin/worker@1
+    title: routed-harness control (/route, policy reload, switches)
+    props:
+      team: agent-platform
+      source: route-commands
+      target: route-receipts
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      card: {purpose: "The plugin's control process: answers /route, reloads POLICY.md when it changes, and applies the routing switches.", owner: agent-platform}
+    layout: {col: 2, row: 6}
+  - id: routing-switch
+    use: builtin/gate@1
+    title: Routing off switch (pins every session to tier 3)
+    props:
+      team: agent-platform
+      target: route-control
+      holds: {task: [routed]}
+      engaged: 0
+      card: {purpose: "One command that turns routing off for every team and pins Pi to claude-sonnet-5-5.", owner: agent-platform}
+    layout: {col: 0, row: 6}
+  - id: premium-freeze
+    use: builtin/gate@1
+    title: Premium-tier freeze (FinOps budget control)
+    props:
+      team: finops
+      target: route-control
+      holds: {task: [premium]}
+      engaged: 0
+      card: {purpose: "Freezes the premium tier for every team when the day's budget is passed; floor work then runs at tier 2.", owner: finops}
+    layout: {col: 4, row: 6}
+  - id: eng-chat
+    use: builtin/chat@1
+    title: "#agent-platform channel"
+    props:
+      team: agent-platform
+      ports: [{id: alerts_in, direction: in}]
+      card: {purpose: "Where engineers report odd agent behaviour and where cost alerts land.", owner: agent-platform}
+    layout: {col: 6, row: 4}
+connectors:
+  - {id: c-tasks, from: pi-sessions.tasks_out, to: routed-harness.tasks_in, kind: query}
+  - {id: c-req, from: routed-harness.requests_out, to: openrouter-api.requests_in, kind: query}
+  - {id: c-resp, from: openrouter-api.responses_out, to: routed-harness.responses_in, kind: query}
+  - {id: c-results, from: routed-harness.results_out, to: pi-sessions.results_in, kind: query}
+  - {id: c-usage, from: openrouter-api.usage_out, to: cost-meter.usage_in, kind: stream}
+  - {id: c-alerts, from: cost-meter.alerts_out, to: eng-chat.alerts_in, kind: stream}
+  - {id: c-cmd, from: route-commands.out, to: route-control.in, kind: stream}
+  - {id: c-receipts, from: route-control.out, to: route-receipts.in, kind: stream}
+context: {}

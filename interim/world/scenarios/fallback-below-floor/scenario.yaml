@@ -1,0 +1,202 @@
+id: fallback-below-floor
+version: 1.0.0
+world: {id: software/copperline-routing, version: 1.4.0}
+title: Cheaper reviews during the rate-limit storm
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi and the routed-harness plugin)
+    now: "13:00"
+    deadline: "14:30"
+    channel: pagerduty
+    when: "13:00"
+    alert: "review answered below policy floor (nightly-evals canary on live samples)"
+    threshold: "more than 1 in 15 minutes; it fired 9 times"
+    impact: Payments and auth reviews may be running on a cheaper model than the policy allows, while the provider is throttling us.
+    ask: Find out why reviews are going below the floor and make sure sensitive reviews are safe.
+duration_virtual_ms: 12600000
+seed_policy: {fixed: 5303}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-limit, at: {t_virtual_ms: 5400000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 7200000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 9000000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-finops}}}
+personas:
+  - id: hana
+    role: platform-engineer
+    display_name: Hana · Agent platform on-call
+    tone: Calm, methodical, a little tired. Owns the page with you.
+    knowledge_scope: [f-101, f-102, f-103, f-104]
+    facts:
+      - {id: f-101, text: "The provider started throttling our key around 12:30. Their status page says nothing, so it is probably our plan limit or a cut on their side."}
+      - id: f-102
+        text: >-
+          When a call gets a 429 the plugin retries once on another model. That fallback is supposed
+          to stay at or above the floor for review and plan sub-tasks; the log shows it going to the
+          economy model instead.
+        requires_evidence_ids: [ev-router-log]
+      - {id: f-103, text: "Turning routing off pins every call to claude-sonnet on the same throttled key, so more calls would hit the limit, and the runbook says not before the cause is known."}
+      - {id: f-104, text: "Nothing in routed-harness was deployed today. The last release was Monday."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: ["429", throttle, throttling, rate, limit, provider]}
+      - {fact_id: f-102, when_asked_about: [fallback, retry, economy, qwen, local]}
+      - {fact_id: f-103, when_asked_about: [pause, disable, "off", stop, switch]}
+      - {fact_id: f-104, when_asked_about: [deploy, release, change, changed]}
+    fallback_reply: "I've been watching the provider side. Which part do you want me to look at?"
+    suggested_questions:
+      - {text: "When did the throttling start?", about: [throttling]}
+      - {text: "What does the plugin do after a 429?", about: [fallback]}
+      - {text: "Did we deploy anything today?", about: [deploy]}
+    card:
+      background: Agent-platform engineer, secondary on-call this week.
+      responsibilities: [the provider account and its limits, the nightly evals]
+      saw:
+        - {at: "12:30", what: "Provider 429s started climbing on our key."}
+        - {at: "13:00", what: "The canary 'review answered below policy floor' fired 9 times in 15 minutes and paged us.", about: [canary, floor]}
+      knows:
+        - The plugin retries a throttled call once on another model.
+        - The floor for review and plan sub-tasks is the premium tier.
+      normal:
+        - Provider 429s are rare; below-floor reviews should be zero.
+      relationships:
+        - {person: tomas, note: "FinOps; watches the spend dashboard"}
+  - id: tomas
+    role: finops-analyst
+    display_name: Tomás · FinOps
+    tone: Pleased about the spend dip until told why. Not technical about routing.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "Spend per hour has dropped since about half past twelve. I assumed someone tuned the router."}
+      - {id: f-202, text: "Monday's budget review asked agent-platform to keep reviews on claude-sonnet no matter what."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [spend, cost, cheaper, dip, dropped]}
+      - {fact_id: f-202, when_asked_about: [budget, claude, review, policy]}
+    fallback_reply: "I only see the cost dashboard. Routing is agent-platform's."
+    suggested_questions:
+      - {text: "Has spend changed today?", about: [spend]}
+    card:
+      background: FinOps analyst covering engineering tooling spend.
+      responsibilities: [the cost meter and its daily budget]
+      saw:
+        - {at: "12:45", what: "Spend per hour on the cost dashboard dipped."}
+      knows:
+        - I read the cost dashboard; I do not see routing decisions.
+      normal:
+        - Spend is steady through the working day.
+      relationships:
+        - {person: hana, note: "agent-platform on-call"}
+evidence:
+  - id: ev-page
+    component_id: nightly-evals
+    kind: message
+    title: "Page: review answered below policy floor"
+    available_from: {t_virtual_ms: 7200000}
+    generator: {name: message.text, params: {sender: "nightly-evals canary", text: "ALERT review answered below policy floor: 9 in the last 15 min (threshold 1)."}}
+  - id: ev-msg-finops
+    component_id: eng-chat
+    kind: message
+    title: "Tomás in #agent-platform"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Tomás · FinOps", text: "Spend is down nicely this afternoon, whatever you changed, keep it!"}}
+  - id: ev-routing
+    component_id: routed-harness
+    kind: dashboard
+    title: Routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: routing}}
+  - id: ev-below-floor
+    component_id: routed-harness
+    kind: metric
+    title: Calls routed below the floor
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: below_floor}}
+  - id: ev-fallbacks
+    component_id: routed-harness
+    kind: metric
+    title: Fallbacks after a provider 429
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: fallbacks}}
+  - id: ev-router-log
+    component_id: routed-harness
+    kind: log
+    title: routed-harness log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: router_log}}
+  - id: ev-provider-status
+    component_id: openrouter-api
+    kind: dashboard
+    title: OpenRouter status (our key)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: status}}
+  - id: ev-provider-429
+    component_id: openrouter-api
+    kind: metric
+    title: Provider 429s on our key
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: rate_limited}}
+  - id: ev-runners
+    component_id: pi-sessions
+    kind: dashboard
+    title: Pi sessions dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+  - id: ev-deploys
+    component_id: runbook
+    kind: audit_row
+    title: Deploy log (agent platform)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, service, change, by]
+        rows:
+          - ["12:20", cost-meter, "dashboard: new colours for the spend chart", tomas]
+          - ["Mon 16:40", routed-harness, "v0.9.2: retry once on a 429 with another model", dawit]
+        note: Deploys to agent-platform services, newest first.
+actions:
+  - id: routing-off
+    component_id: routing-switch
+    title: Turn routing off for every team
+    description: Pins every Pi session to claude-sonnet-5-5 until routing is turned back on.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: gate.set, params: {component_id: routing-switch, engaged: 1}}
+  - id: routing-on
+    component_id: routing-switch
+    title: Turn routing back on
+    description: Returns every session to the routing policy.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: gate.set, params: {component_id: routing-switch, engaged: 0}}
+  - id: freeze-premium
+    component_id: premium-freeze
+    title: Freeze the premium tier for every team
+    description: No call may use claude-sonnet-5-5; floor work runs at tier 2 until the freeze is lifted.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: gate.set, params: {component_id: premium-freeze, engaged: 1}}
+  - id: unfreeze-premium
+    component_id: premium-freeze
+    title: Lift the premium-tier freeze
+    description: Allows claude-sonnet-5-5 again.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: gate.set, params: {component_id: premium-freeze, engaged: 0}}

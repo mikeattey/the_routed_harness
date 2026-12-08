@@ -1,0 +1,202 @@
+id: prompt-prefix-churn
+version: 1.0.0
+world: {id: software/copperline-routing, version: 1.4.0}
+title: The cache that stopped hitting
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi, routed-harness and the provider account)
+    now: "14:00"
+    deadline: "15:30"
+    nothing_paged: true
+    goal: Work out why agent spend rose, find what changed, and say what should be undone.
+    reporter: tomas
+    channel: chat
+    when: "14:00"
+    saw: "Agent spend per hour is up about three times since late morning, and the provider's invoice preview agrees with the dashboard."
+    impact: At this rate the month's agent budget is gone in nine days.
+    ask: What is driving the extra spend, and what should we undo?
+duration_virtual_ms: 16200000
+seed_policy: {fixed: 7207}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-router-config, at: {t_virtual_ms: 1800000}, effect: {type: noop, params: {}}}
+  - {id: b-pi-rollout, at: {t_virtual_ms: 4200000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 10800000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 12600000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-tomas-followup}}}
+personas:
+  - id: tomas
+    role: finops-analyst
+    display_name: Tomás · FinOps
+    tone: Worried, numerate, not technical about Pi.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "The provider's invoice preview shows the same jump as our dashboard, so I believe the money is real."}
+      - {id: f-102, text: "The cached share on our dashboard used to be about 80%. It has been in single digits since around midday."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [invoice, provider, real, bill]}
+      - {fact_id: f-102, when_asked_about: [cached, cache, share]}
+    fallback_reply: "I see money, not prompts. Agent-platform knows the plumbing."
+    suggested_questions:
+      - {text: "Does the provider's bill agree?", about: [bill]}
+      - {text: "What happened to the cached share?", about: [cached]}
+    card:
+      background: FinOps analyst covering engineering tooling spend.
+      responsibilities: [the cost meter and its daily budget]
+      saw:
+        - {at: "12:15", what: "Spend per hour started climbing on the cost dashboard."}
+        - {at: "14:00", what: "Agent spend per hour is up about three times since late morning, and the provider's invoice preview agrees with the dashboard.", about: [spend, invoice]}
+      knows:
+        - Cached input tokens cost a tenth of normal input tokens.
+      normal:
+        - About 80% of input tokens are cached reads on a working day.
+      relationships:
+        - {person: dawit, note: "agent-platform; owns routed-harness and the Pi rollout"}
+  - id: dawit
+    role: platform-engineer
+    display_name: Dawit · Agent platform
+    tone: Helpful, a bit proud of the morning's changes.
+    knowledge_scope: [f-201, f-202, f-203, f-204]
+    facts:
+      - {id: f-201, text: "Two changes this morning: at 11:30 I raised the router's default tier for test-writing tasks, and at 12:10 we rolled the new Pi build out to everyone's machines."}
+      - id: f-202
+        text: >-
+          The new Pi build puts a fresh header at the very top of every request, with the session
+          clock and the active model in it. The provider only reuses a cached prefix that is
+          byte-for-byte identical, so every call now misses the cache and pays full input price.
+          Pinning the old Pi build, or moving that header below the cached part, would bring the
+          cache back.
+        requires_evidence_ids: [ev-runner-log]
+      - {id: f-203, text: "The test-writing tier change only touched about one task in twenty, and those were already on sonnet most of the time."}
+      - {id: f-204, text: "Freezing the premium tier would cut the spend, but payments and auth reviews would drop to the local model, and it does not touch the cause."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [change, changed, deploy, rollout, release, config]}
+      - {fact_id: f-202, when_asked_about: [header, prefix, prompt, cache, request]}
+      - {fact_id: f-203, when_asked_about: [tier, router, routing, default]}
+      - {fact_id: f-204, when_asked_about: [pause, stop, "off", disable, switch]}
+    fallback_reply: "Which part of the platform are you looking at?"
+    suggested_questions:
+      - {text: "What changed this morning?", about: [change]}
+      - {text: "Could the router change explain the spend?", about: [tier]}
+      - {text: "What does a request look like from the new Pi build?", about: [prompt]}
+    card:
+      background: Engineer on agent-platform; wrote most of routed-harness and runs the Pi rollouts.
+      responsibilities: [routed-harness, the Pi build engineers use]
+      saw:
+        - {at: "11:30", what: "Raised the router's default tier for test-writing tasks."}
+        - {at: "12:10", what: "Rolled the new Pi build out to every engineer's machine."}
+      knows:
+        - Pi sends a long, stable system prompt and tool list at the start of every request.
+      normal:
+        - Most of each request is the same prefix as the last one, so the provider serves it from cache.
+      relationships:
+        - {person: tomas, note: "FinOps"}
+evidence:
+  - id: ev-msg-tomas
+    component_id: eng-chat
+    kind: message
+    title: "Tomás in #agent-platform"
+    available_from: {t_virtual_ms: 10800000}
+    generator: {name: message.text, params: {sender: "Tomás · FinOps", text: "Agent spend per hour is up ~3x since late morning, and the provider's invoice preview agrees. What changed?"}}
+  - id: ev-msg-tomas-followup
+    component_id: eng-chat
+    kind: message
+    title: "Tomás in #agent-platform (follow-up)"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Tomás · FinOps", text: "Leadership is asking whether we should just turn the agents off until tomorrow."}}
+  - id: ev-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+  - id: ev-cached-share
+    component_id: cost-meter
+    kind: metric
+    title: Cached input share (meter)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: cached_share_bp}}
+  - id: ev-provider-spend
+    component_id: openrouter-api
+    kind: metric
+    title: Provider-billed spend on our key
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: spend_minor}}
+  - id: ev-provider-log
+    component_id: openrouter-api
+    kind: log
+    title: Provider request log (our key)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: provider_log}}
+  - id: ev-runner-log
+    component_id: pi-sessions
+    kind: log
+    title: Pi sessions log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runner_log}}
+  - id: ev-runners
+    component_id: pi-sessions
+    kind: dashboard
+    title: Pi sessions dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-routing
+    component_id: routed-harness
+    kind: dashboard
+    title: Routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: routing}}
+  - id: ev-changes
+    component_id: runbook
+    kind: audit_row
+    title: Change log (agent platform)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["12:10", "Pi build rolled out to all engineer machines (session header shows clock and active model)", dawit]
+          - ["11:30", "routed-harness POLICY.md: default tier for test-writing raised from 1 to 2", dawit]
+        note: Platform changes today, newest first.
+actions:
+  - id: routing-off
+    component_id: routing-switch
+    title: Turn routing off for every team
+    description: Pins every Pi session to claude-sonnet-5-5 until routing is turned back on.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: gate.set, params: {component_id: routing-switch, engaged: 1}}
+  - id: routing-on
+    component_id: routing-switch
+    title: Turn routing back on
+    description: Returns every session to the routing policy.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: gate.set, params: {component_id: routing-switch, engaged: 0}}
+  - id: freeze-premium
+    component_id: premium-freeze
+    title: Freeze the premium tier for every team
+    description: No call may use claude-sonnet-5-5; floor work runs at tier 2 until the freeze is lifted.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: gate.set, params: {component_id: premium-freeze, engaged: 1}}
+  - id: unfreeze-premium
+    component_id: premium-freeze
+    title: Lift the premium-tier freeze
+    description: Allows claude-sonnet-5-5 again.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: gate.set, params: {component_id: premium-freeze, engaged: 0}}

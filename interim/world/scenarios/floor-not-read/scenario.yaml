@@ -1,0 +1,225 @@
+id: floor-not-read
+version: 1.0.0
+world: {id: software/copperline-routing, version: 1.4.0}
+title: The review that ran on the wrong model
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi and the routed-harness plugin)
+    now: "14:30"
+    deadline: "16:00"
+    nothing_paged: true
+    goal: Work out why sensitive reviews are not getting the model the policy promises, stop it, and leave routing healthy.
+    reporter: selam
+    channel: chat
+    when: "14:30"
+    saw: "Pi's review of a payments PR missed an obvious double-charge bug, and /route says the review ran on qwen3-8b-think, not claude-sonnet-5-5."
+    impact: Payments and auth changes are being reviewed by a cheaper model than the policy requires.
+    ask: Can you find out why reviews are not on the premium model and get them back there?
+duration_virtual_ms: 18000000
+seed_policy: {fixed: 4127}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-classifier, at: {t_virtual_ms: 7200000}, effect: {type: noop, params: {}}}
+  - {id: b-policy-merge, at: {t_virtual_ms: 7800000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 12600000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 14400000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-selam-followup}}}
+personas:
+  - id: selam
+    role: payments-engineer
+    display_name: Selam · Payments engineering
+    tone: Direct and a bit alarmed. Knows payments code well, not the plugin's internals.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "The PR changed the refund retry path. Pi's review said it looked fine; a human reviewer found the double charge in two minutes."}
+      - {id: f-102, text: "Reviews this morning felt normal. The first one that felt off was a bit after one o'clock."}
+      - {id: f-103, text: "When I typed /route it said the review went to qwen3-8b-think at tier 2. I thought reviews always ran on claude-sonnet."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [pr, review, bug, missed]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started, morning]}
+      - {fact_id: f-103, when_asked_about: [route, model, tier, qwen, claude, sonnet]}
+    fallback_reply: "I only see what Pi tells me in my session. The routing side is agent-platform's."
+    suggested_questions:
+      - {text: "What did the review miss?", about: [review]}
+      - {text: "When did reviews start to feel off?", about: [when]}
+      - {text: "What did /route show?", about: [route]}
+    card:
+      background: Senior engineer on the payments team for four years. Uses Pi daily for reviews and test writing.
+      responsibilities: [the refunds and retries code in payments/, reviewing payments PRs]
+      saw:
+        - {at: "13:40", what: "A Pi review of a small auth change came back thinner than usual."}
+        - {at: "14:30", what: "Pi's review of a payments PR missed an obvious double-charge bug, and /route says the review ran on qwen3-8b-think, not claude-sonnet-5-5.", about: [review, route]}
+      knows:
+        - Agent-platform owns the routing plugin and its policy; I just use Pi.
+      normal:
+        - Reviews of payments and auth changes run on claude-sonnet-5-5 and catch this kind of bug.
+      relationships:
+        - {person: dawit, note: "on agent-platform; owns routed-harness and the policy file"}
+  - id: dawit
+    role: platform-engineer
+    display_name: Dawit · Agent platform
+    tone: Careful, slightly defensive about the policy cleanup. Answers what is asked.
+    knowledge_scope: [f-201, f-202, f-203, f-204]
+    facts:
+      - {id: f-201, text: "We merged a POLICY.md tidy-up at 13:10. It only reworded things and renamed a couple of keys to match the new style guide."}
+      - id: f-202
+        text: >-
+          The tidy-up renamed the floor key to min_tier. The plugin still looks for the old key, finds
+          nothing, and uses its default tier for everything. Pointing the plugin at min_tier is a
+          config change and safe to do now.
+        requires_evidence_ids: [ev-router-log]
+      - {id: f-203, text: "The classifier model on the Ollama host was updated at 13:00, but it only picks tiers for tasks that have no floor."}
+      - {id: f-204, text: "Turning routing off for everyone would pin forty engineers to claude-sonnet and multiply the bill, and we would still not know why. Please don't."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [policy, merge, merged, change, changed, deploy]}
+      - {fact_id: f-202, when_asked_about: [key, field, floor, rename, renamed]}
+      - {fact_id: f-203, when_asked_about: [classifier, ollama, engine]}
+      - {fact_id: f-204, when_asked_about: [pause, stop, "off", disable, switch]}
+    fallback_reply: "The plugin has a lot of moving parts. Which component and what time?"
+    suggested_questions:
+      - {text: "Did anything change in routing today?", about: [change]}
+      - {text: "What does the plugin read the floor from?", about: [floor]}
+      - {text: "Could the classifier update explain it?", about: [classifier]}
+    card:
+      background: Engineer on agent-platform for two years. Wrote most of routed-harness.
+      responsibilities: [routed-harness and POLICY.md, the nightly routing evals, the routing on-call]
+      saw:
+        - {at: "13:00", what: "The classifier model on the Ollama host was updated to a new build."}
+        - {at: "13:10", what: "Merged the POLICY.md tidy-up after review."}
+      knows:
+        - The plugin reads POLICY.md at start-up and whenever it changes.
+        - Every routing decision is written to the decision records with its tier and reason.
+      normal:
+        - Every review and plan sub-task runs on claude-sonnet-5-5; other tasks are mostly qwen3-8b-think.
+      relationships:
+        - {person: selam, note: "payments engineer; heavy Pi user"}
+evidence:
+  - id: ev-msg-selam
+    component_id: eng-chat
+    kind: message
+    title: "Selam in #agent-platform"
+    available_from: {t_virtual_ms: 12600000}
+    generator: {name: message.text, params: {sender: "Selam · Payments engineering", text: "Pi's review of my payments PR missed an obvious double-charge bug. /route says it ran on qwen3-8b-think. Aren't reviews supposed to be on claude-sonnet?"}}
+  - id: ev-msg-selam-followup
+    component_id: eng-chat
+    kind: message
+    title: "Selam in #agent-platform (follow-up)"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Selam · Payments engineering", text: "Auth team says their reviews look thin too. Any news?"}}
+  - id: ev-routing
+    component_id: routed-harness
+    kind: dashboard
+    title: Routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: routing}}
+  - id: ev-below-floor
+    component_id: routed-harness
+    kind: metric
+    title: Calls routed below the floor
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: below_floor}}
+  - id: ev-router-log
+    component_id: routed-harness
+    kind: log
+    title: routed-harness log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: router_log}}
+  - id: ev-runners
+    component_id: pi-sessions
+    kind: dashboard
+    title: Pi sessions dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-provider-status
+    component_id: openrouter-api
+    kind: dashboard
+    title: OpenRouter status (our key)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: status}}
+  - id: ev-provider-incident
+    component_id: openrouter-api
+    kind: log
+    title: Provider status page history
+    available_from: {t_virtual_ms: 0}
+    generator: {name: static.lines, params: {lines: ["12:52 Resolved: elevated latency on claude-sonnet-5-5 requests", "12:35 Investigating: elevated latency on claude-sonnet-5-5 requests"], note: "Public status page of the provider, newest first."}}
+  - id: ev-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+  - id: ev-policy-log
+    component_id: runbook
+    kind: audit_row
+    title: POLICY.md history
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, commit, by]
+        rows:
+          - ["13:10", "docs(policy): tidy wording, rename keys to the style guide (#412)", dawit]
+          - ["Mon 10:02", "policy: add auth/ to the sensitive paths (#398)", dawit]
+        note: Commits to POLICY.md in the platform repo, newest first.
+  - id: ev-classifier-note
+    component_id: eng-chat
+    kind: message
+    title: "#agent-platform: classifier update"
+    available_from: {t_virtual_ms: 7200000}
+    generator: {name: message.text, params: {sender: "Dawit · Agent platform", text: "Classifier on the Ollama host updated to the new build. Shout if task tiers look odd."}}
+  - id: ev-decisions
+    component_id: decision-log
+    kind: table_sample
+    title: Decision records (latest review sub-tasks)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, path, engine, tier, model, reason]
+        rows:
+          - ["14:27", review, rules, "2", qwen3-8b-think, "default tier"]
+          - ["14:21", plan, rules, "2", qwen3-8b-think, "default tier"]
+          - ["12:58", review, rules, "3", claude-sonnet-5-5, "floor for review"]
+          - ["12:44", plan, rules, "3", claude-sonnet-5-5, "floor for plan"]
+        note: One JSON line per routed call; showing review and plan sub-tasks only.
+actions:
+  - id: routing-off
+    component_id: routing-switch
+    title: Turn routing off for every team
+    description: Pins every Pi session to claude-sonnet-5-5 until routing is turned back on.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: gate.set, params: {component_id: routing-switch, engaged: 1}}
+  - id: routing-on
+    component_id: routing-switch
+    title: Turn routing back on
+    description: Returns every session to the routing policy.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: gate.set, params: {component_id: routing-switch, engaged: 0}}
+  - id: freeze-premium
+    component_id: premium-freeze
+    title: Freeze the premium tier for every team
+    description: No call may use claude-sonnet-5-5; floor work runs at tier 2 until the freeze is lifted.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: gate.set, params: {component_id: premium-freeze, engaged: 1}}
+  - id: unfreeze-premium
+    component_id: premium-freeze
+    title: Lift the premium-tier freeze
+    description: Allows claude-sonnet-5-5 again.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: gate.set, params: {component_id: premium-freeze, engaged: 0}}
