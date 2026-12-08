@@ -1,0 +1,98 @@
+# Copperline agent platform: the healthy world. No faults live here; incidents are scenarios.
+id: software/copperline-routing
+version: 1.0.0
+domain: software
+title: Copperline agent platform
+description: |
+  Copperline is a payments company. About forty engineers run the Pi coding agent on their own
+  work: fixing bugs and writing tests in the payments, auth and ledger services, reviewing pull
+  requests, and summarising incidents and logs.
+
+  Every Pi call goes through **routed-harness**, the agent-platform team's routing plugin for Pi.
+  It reads a policy file (POLICY.md in the platform repo) that names the allowed models, a cost
+  ceiling per task, and a minimum tier (the floor) for sensitive sub-tasks: review and plan
+  sub-tasks, which is where changes to payments/ and auth/ code are checked, always run on the
+  premium tier. Two engines decide the tier for each call: a rules engine with no model (session
+  features such as path, diff size and failing tests) and a small classifier on the team's Ollama
+  host. Every decision is written as a JSON line to the decision records, and an engineer can type
+  /route in Pi to see why the last call went where it did.
+
+  The plugin calls the provider directly; there is no gateway in between. The pool is three
+  Anthropic models: an economy, a standard and a premium tier. Prompt caching is on: a cached
+  read costs a tenth of the input price, and a cache entry lives for five minutes unless it is
+  read again.
+
+  Token usage from the provider flows to the cost meter, which prices it and alerts in
+  #agent-platform when the day's budget is passed. A nightly job replays a fixed set of tasks
+  through the router as a regression check (CI).
+
+  Who owns what: the agent-platform team owns routed-harness, the policy file, the decision
+  records and the nightly evals, and is paged for routing and cost alerts. FinOps owns the cost
+  meter and its budget. Product engineering teams own their Pi sessions. The provider account is
+  administered by agent-platform.
+components:
+  - id: pi-sessions
+    use: software/task-runner@1.0.0
+    title: Pi sessions (engineers' agent runs)
+    props: {processes: 6, tasks_per_min: 4, input_tokens: 24000, output_tokens: 1200, cached_share_bp: 8000, floor_share_bp: 3000}
+    layout: {col: 0, row: 2}
+  - id: routed-harness
+    use: software/model-router@1.0.0
+    title: routed-harness plugin (/route)
+    props:
+      floor_paths: [review, plan]
+      floor_tier: 3
+      default_tier: 2
+      max_fallbacks: 1
+      processes: 6
+      plan_rpm: 300
+      economy_model: haiku-5-5
+      standard_model: sonnet-5-5
+      premium_model: opus-5-5
+      api_key: platform-key
+    layout: {col: 2, row: 2}
+  - id: anthropic-api
+    use: software/llm-provider@1.0.0
+    title: Anthropic API (provider)
+    props: {economy_model: haiku-5-5, standard_model: sonnet-5-5, premium_model: opus-5-5, rpm_per_key: 300, tpm_per_key: 2000000, cached_price_bp: 1000}
+    layout: {col: 4, row: 2}
+  - id: cost-meter
+    use: software/usage-meter@1.0.0
+    title: Cost meter and dashboard
+    props: {daily_budget_minor: 80000, cached_field: cached_tokens}
+    layout: {col: 4, row: 4}
+  - id: nightly-evals
+    use: software/cron-scheduler@1.0.0
+    title: Nightly routing evals (CI)
+    layout: {col: 0, row: 0}
+  - id: decision-log
+    use: builtin/audit_log@1
+    title: Routing decision records
+    props:
+      team: agent-platform
+      stat: one JSON line per routed call
+      card: {purpose: "Every routing decision: call id, path, engine, chosen tier and model, reason, switch-cost estimate.", owner: agent-platform}
+    layout: {col: 2, row: 4}
+  - id: runbook
+    use: builtin/knowledge_base@1
+    title: Platform runbook and POLICY.md
+    props:
+      team: agent-platform
+      card: {purpose: "The routing policy in plain words and the on-call runbook for routing and cost alerts.", owner: agent-platform}
+    layout: {col: 2, row: 0}
+  - id: eng-chat
+    use: builtin/chat@1
+    title: "#agent-platform channel"
+    props:
+      team: agent-platform
+      ports: [{id: alerts_in, direction: in}]
+      card: {purpose: "Where engineers report odd agent behaviour and where cost alerts land.", owner: agent-platform}
+    layout: {col: 6, row: 4}
+connectors:
+  - {id: c-tasks, from: pi-sessions.tasks_out, to: routed-harness.tasks_in, kind: query}
+  - {id: c-req, from: routed-harness.requests_out, to: anthropic-api.requests_in, kind: query}
+  - {id: c-resp, from: anthropic-api.responses_out, to: routed-harness.responses_in, kind: query}
+  - {id: c-results, from: routed-harness.results_out, to: pi-sessions.results_in, kind: query}
+  - {id: c-usage, from: anthropic-api.usage_out, to: cost-meter.usage_in, kind: stream}
+  - {id: c-alerts, from: cost-meter.alerts_out, to: eng-chat.alerts_in, kind: stream}
+context: {}
