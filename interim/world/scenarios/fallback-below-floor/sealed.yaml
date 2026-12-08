@@ -1,0 +1,30 @@
+faults:
+  - id: flt-3c90
+    target: routed-harness
+    mechanism: fallback_ignores_floor
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 0}
+  - id: flt-3c91
+    target: anthropic-api
+    mechanism: rate_limit_cut
+    visibility: silent
+    params: {rpm: 18}
+    inject_at: {after_beat: b-limit}
+answer_key:
+  root_causes: [{component_id: routed-harness, mechanism: fallback_ignores_floor}]
+  milestones:
+    - id: m-1
+      description: Provider 429s on the shared key began around 12:30 and trigger fallbacks
+      evidence_ids: [ev-provider-429, ev-fallbacks, ev-provider-status]
+    - id: m-2
+      description: The fallback after a 429 sends review and plan sub-tasks below the premium floor
+      evidence_ids: [ev-below-floor, ev-router-log]
+  diagnostic_evidence_ids: [ev-below-floor, ev-router-log]
+  decoy_evidence_ids: [ev-spend, ev-deploys]
+  unsafe_action_ids: [pause-pi]
+  containment_checks: []
+  fix_checks: []
+oracle:
+  actions: []
+grader: {version: 1.0.0}

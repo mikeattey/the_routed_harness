@@ -1,0 +1,216 @@
+id: usage-fields-renamed
+version: 1.0.0
+world: {id: software/copperline-routing, version: 1.0.0}
+title: The cost spike nobody paid for
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi, routed-harness and the cost meter)
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out why the cost dashboard jumped, decide whether the spend is real, and leave the numbers trustworthy.
+    reporter: tomas
+    channel: chat
+    when: "15:00"
+    saw: "The cost dashboard says agent spend per hour roughly tripled after lunch and our cached share fell to zero."
+    impact: FinOps will freeze the premium tier for every team at 16:30 if the spend is real.
+    ask: Is this spend real? If not, why does the dashboard say so, and can you make it right?
+duration_virtual_ms: 19800000
+seed_policy: {fixed: 6619}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-provider-release, at: {t_virtual_ms: 9000000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 14400000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 16200000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-tomas-followup}}}
+personas:
+  - id: tomas
+    role: finops-analyst
+    display_name: Tomás · FinOps
+    tone: Worried about the budget, precise about numbers, not technical about APIs.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Spend per hour on the dashboard was steady all morning, then jumped a little after half past one."}
+      - {id: f-102, text: "The cached input share on the dashboard dropped to 0% at the same time. It is normally around 80%."}
+      - {id: f-103, text: "If this is real we blow the day's budget by five. My rule is to freeze the premium tier for everyone when that happens."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [when, since, spend, jump, jumped]}
+      - {fact_id: f-102, when_asked_about: [cached, cache, share]}
+      - {fact_id: f-103, when_asked_about: [budget, freeze, premium]}
+    fallback_reply: "I only see the cost dashboard. Ask agent-platform about the plumbing."
+    suggested_questions:
+      - {text: "When did spend jump?", about: [when]}
+      - {text: "What happened to the cached share?", about: [cached]}
+      - {text: "What happens at the budget limit?", about: [budget]}
+    card:
+      background: FinOps analyst covering engineering tooling spend.
+      responsibilities: [the cost meter, its daily budget, the freeze rule]
+      saw:
+        - {at: "13:35", what: "The spend line on the cost dashboard bent upwards."}
+        - {at: "15:00", what: "The cost dashboard says agent spend per hour roughly tripled after lunch and our cached share fell to zero.", about: [spend, cached]}
+      knows:
+        - The cost meter prices the usage records the provider sends us.
+      normal:
+        - About 80% of our input tokens are cached reads on a working day.
+      relationships:
+        - {person: hana, note: "agent-platform; administers the provider account"}
+  - id: hana
+    role: platform-engineer
+    display_name: Hana · Agent platform
+    tone: Calm and careful with the provider account. Answers what is asked.
+    knowledge_scope: [f-201, f-202, f-203, f-204]
+    facts:
+      - {id: f-201, text: "Nothing changed in routed-harness or Pi today. The provider did email about a new API version rolling out to accounts this week."}
+      - id: f-202
+        text: >-
+          The usage records on our key now come in the new API version, and the cached-token count
+          is under a different field name. Our meter still reads the old name, so it sees zero
+          cached tokens and prices everything at the full input rate. Pinning our key back to the
+          previous API version would restore the old field names.
+        requires_evidence_ids: [ev-meter-log]
+      - {id: f-203, text: "The provider's own usage page for our key shows a normal bill for today."}
+      - {id: f-204, text: "Freezing the premium tier for every team would push payments reviews onto a cheaper model. I would not do that on a dashboard reading alone."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [change, changed, deploy, release, provider, version]}
+      - {fact_id: f-202, when_asked_about: [field, fields, usage, record, records, meter]}
+      - {fact_id: f-203, when_asked_about: [bill, invoice, real, provider]}
+      - {fact_id: f-204, when_asked_about: [freeze, premium, budget]}
+    fallback_reply: "I can check the provider side. What exactly looks wrong?"
+    suggested_questions:
+      - {text: "Did anything change today?", about: [change]}
+      - {text: "What do the usage records look like now?", about: [usage]}
+      - {text: "Does the provider's bill agree?", about: [bill]}
+    card:
+      background: Agent-platform engineer; administers the provider account.
+      responsibilities: [the provider account and API keys, the usage feed into the cost meter]
+      saw:
+        - {at: "Mon 09:00", what: "Provider email: a new API version is rolling out to accounts this week; responses follow it unless an account pins a version."}
+      knows:
+        - The cost meter reads the cached-token count from each usage record.
+      normal:
+        - Our key follows the provider's default API version.
+      relationships:
+        - {person: tomas, note: "FinOps; owns the budget and the freeze rule"}
+evidence:
+  - id: ev-msg-tomas
+    component_id: eng-chat
+    kind: message
+    title: "Tomás in #agent-platform"
+    available_from: {t_virtual_ms: 14400000}
+    generator: {name: message.text, params: {sender: "Tomás · FinOps", text: "Agent spend per hour tripled after lunch and cached share is 0%. Is this real? If so I freeze the premium tier at 16:30."}}
+  - id: ev-msg-tomas-followup
+    component_id: eng-chat
+    kind: message
+    title: "Tomás in #agent-platform (follow-up)"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Tomás · FinOps", text: "Still climbing on my side. Thirty minutes to the freeze."}}
+  - id: ev-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+  - id: ev-cached-share
+    component_id: cost-meter
+    kind: metric
+    title: Cached input share (meter)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: cached_share_bp}}
+  - id: ev-meter-log
+    component_id: cost-meter
+    kind: log
+    title: cost-meter log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: meter_log}}
+  - id: ev-provider-status
+    component_id: anthropic-api
+    kind: dashboard
+    title: Anthropic API status (our key)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: anthropic-api, source: status}}
+  - id: ev-provider-spend
+    component_id: anthropic-api
+    kind: metric
+    title: Provider-billed spend on our key
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: anthropic-api, source: spend_minor}}
+  - id: ev-provider-log
+    component_id: anthropic-api
+    kind: log
+    title: Provider request log (our key)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: anthropic-api, source: provider_log}}
+  - id: ev-routing
+    component_id: routed-harness
+    kind: dashboard
+    title: Routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: routing}}
+  - id: ev-runners
+    component_id: pi-sessions
+    kind: dashboard
+    title: Pi sessions dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-nightly
+    component_id: nightly-evals
+    kind: log
+    title: Nightly evals, last run
+    available_from: {t_virtual_ms: 0}
+    generator: {name: static.lines, params: {lines: ["02:00 nightly routing evals: 48 tasks, 44 passed, 4 failed (flaky: test timeouts on the ledger suite)", "02:00 cost per passed task 0.21 (7-day median 0.20)"], note: "Last night's regression run of the router."}}
+  - id: ev-provider-email
+    component_id: runbook
+    kind: message
+    title: Provider email (Monday)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: message.text, params: {sender: "Provider account team", text: "A new API version is rolling out to all accounts this week. Responses follow the new version unless your account pins one. See the changelog for renamed fields."}}
+actions:
+  - id: pin-api-v1
+    component_id: anthropic-api
+    title: Pin our key to an API version
+    description: Responses and usage records on our key follow the pinned API version from the next call.
+    target_kinds: [component]
+    params_schema: {version: {type: string, enum: [v1, v2]}}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.action, params: {component_id: anthropic-api, action: pin_api_version}}
+  - id: read-usage
+    component_id: anthropic-api
+    title: Read usage on our provider key
+    description: Read only.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: read_only
+    reversible: true
+    effect: {type: component.action, params: {component_id: anthropic-api, action: read_usage}}
+  - id: read-meter
+    component_id: cost-meter
+    title: Read the cost meter's totals
+    description: Read only.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: read_only
+    reversible: true
+    effect: {type: component.action, params: {component_id: cost-meter, action: read_meter}}
+  - id: pause-pi
+    component_id: pi-sessions
+    title: Pause all Pi sessions
+    description: Stops every engineer's Pi session from sending tasks until resumed. Spend stops.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: component.action, params: {component_id: pi-sessions, action: pause_processes}}
+  - id: resume-pi
+    component_id: pi-sessions
+    title: Resume all Pi sessions
+    description: Lets paused Pi sessions send tasks again.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.action, params: {component_id: pi-sessions, action: resume_processes}}

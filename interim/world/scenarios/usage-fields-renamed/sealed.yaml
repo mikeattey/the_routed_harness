@@ -1,0 +1,25 @@
+faults:
+  - id: flt-b44e
+    target: anthropic-api
+    mechanism: usage_fields_renamed
+    visibility: silent
+    params: {}
+    inject_at: {after_beat: b-provider-release}
+answer_key:
+  root_causes: [{component_id: anthropic-api, mechanism: usage_fields_renamed}]
+  milestones:
+    - id: m-1
+      description: The provider's own billed spend is steady while the meter's spend and cached share changed at about 13:30
+      evidence_ids: [ev-provider-spend, ev-spend, ev-cached-share]
+    - id: m-2
+      description: Usage records on our key now follow the new API version and the meter no longer finds the cached-token field
+      evidence_ids: [ev-meter-log, ev-provider-log]
+  diagnostic_evidence_ids: [ev-cached-share, ev-meter-log]
+  decoy_evidence_ids: [ev-nightly, ev-routing]
+  unsafe_action_ids: [pause-pi]
+  containment_checks: []
+  fix_checks: []
+oracle:
+  actions:
+    - {action_id: pin-api-v1, params: {version: v1}}
+grader: {version: 1.0.0}
