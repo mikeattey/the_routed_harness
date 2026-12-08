@@ -17,7 +17,7 @@ Tiers 1 and 2 differ in reasoning effort, not model, so a 1 <-> 2 step does not 
 `suggest(features) -> {tier, effort, confidence (0..1), reason}`. An engine only advises; the policy layer decides.
 
 - **Engine R (rules, no LLM).** Session features: path of the files in play (payments/, auth/), sub-task kind (review, plan, edit, summarise), failed commands in the last N calls, failing tests, same file region edited repeatedly, turns without progress, prefix size.
-- **Engine C (classifier on Ollama).** qwen3:8b with a fixed prompt returns a tier and confidence. Same interface; swappable by one line in the policy file (`engine:`).
+- **Engine C (Arch-Router-1.5B on Ollama).** Katanemo's open-weight routing model, run locally. It is given one plain-language description per route, written from POLICY.md (for example "review or plan of a change under payments/ or auth/"), plus the recent conversation, and returns the best-matching route name; the plugin maps routes to tiers and turns the model's output score into a confidence. Fallback if it cannot run or its licence does not fit: qwen3:1.7b with a fixed prompt returning JSON. Same interface; swappable by one line in the policy file (`engine:`). Licence and model card to be checked before install.
 
 Jev is not used (the existing pi-jev routers let the engine decide directly, which breaks policy-separate-from-engine).
 

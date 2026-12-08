@@ -1,6 +1,6 @@
 # routed-harness policy file. Human-readable version: POLICY.md (keep both in step).
 version: 0.1
-engine: rules            # rules | classifier
+engine: rules            # rules | arch_router
 tiers:
   1: {model: "ollama/qwen3:8b", effort: off}
   2: {model: "ollama/qwen3:8b", effort: on}
