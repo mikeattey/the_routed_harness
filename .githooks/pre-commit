@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Block commits that stage secret-looking files or content.
+# Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+fail=0
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+while IFS= read -r f; do
+  case "$f" in
+    .env|.env.*) [ "$f" != ".env.example" ] && { echo "blocked: $f is an env file"; fail=1; } ;;
+    *.key|*.pem|*.p12|*id_rsa*|*id_ed25519*|*credentials*.json|.mcp.json|*settings.local.json)
+      echo "blocked: $f looks like a credential file"; fail=1 ;;
+  esac
+done <<< "$files"
+pattern='(sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9_-]{20,}|sk-or-v1-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer [A-Za-z0-9._-]{30,})'
+if hits=$(git diff --cached -U0 --diff-filter=ACM | grep -E '^\+' | grep -nE "$pattern"); then
+  echo "blocked: staged changes contain something that looks like a secret:"
+  echo "$hits" | cut -c1-120
+  fail=1
+fi
+if [ $fail -ne 0 ]; then
+  echo "Unstage it (git restore --staged <file>) or move it to .env. Override only if it is a false positive: git commit --no-verify"
+  exit 1
+fi
