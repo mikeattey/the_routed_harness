@@ -12,3 +12,4 @@ Paste each scenario's automatic Admission check result from Sim Hours (Import & 
 - v1.1.0 saved 9 Dec 2026 (adds OpenRouter as second provider). Hash sha256:c65913c157e1df99714472cba89c82e89be4e9a48b55311010e828c88eea9670. All four scenarios pin 1.1.0.
 - v1.2.0 saved 9 Dec 2026 (pool = OpenRouter + local Ollama, replacing Anthropic). Hash sha256:198b7dac473cf832f50c21c0a64cb179a855d2cf846fcf66f6a517b3937702ba. All four scenarios pin 1.2.0.
 - v1.3.0 saved 9 Dec 2026 (pool = qwen3-8b local, tiers 1-2 by thinking off/on, + claude-sonnet-5-5 via OpenRouter, tier 3). Hash sha256:f80b77c03c86f03d41fde285e4bde90401756b099bc30d2c5d8a648bf3a48d1b. All four scenarios pin 1.3.0.
+- v1.4.0 saved 9 Dec 2026 via the project page's Upload package (zip): adds route-control worker, route-commands queue, route-receipts outbox, routing-switch and premium-freeze gates, POLICY.md and runbook docs. Saved with the four scenarios as drafts (each 1.0.0).

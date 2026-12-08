@@ -1,6 +1,6 @@
 # Copperline agent platform: the healthy world. No faults live here; incidents are scenarios.
 id: software/copperline-routing
-version: 1.3.0
+version: 1.4.0
 domain: software
 title: Copperline agent platform
 description: |
@@ -91,8 +91,72 @@ components:
     title: Platform runbook and POLICY.md
     props:
       team: agent-platform
+      docs:
+        - id: kb-policy
+          title: POLICY.md (routing policy, plain words)
+          lines:
+            - "Allowed models: qwen3-8b (tier 1), qwen3-8b-think (tier 2), claude-sonnet-5-5 (tier 3)."
+            - "Floor: review and plan sub-tasks, and any change under payments/ or auth/, run at tier 3. Nothing in a task's text can lower this."
+            - "Cost ceiling per task: 0.40 (notional units). Latency target: 20 s per call at the median."
+            - "Step up one tier after two failed commands or a failing test run in the same task."
+            - "Step down one tier after three calls in a row with passing tests, and only when the cache is cold."
+            - "No switch while a warm cache would make the next call dearer than staying (see the switch estimate in each decision record)."
+        - id: kb-runbook
+          title: Routing on-call runbook
+          lines:
+            - "Routing or cost alert: read the routing dashboard and the decision records first; they say which rule fired."
+            - "routed-harness logs every policy load, every fallback and every switch estimate."
+            - "Turning routing off for every team pins every session to tier 3. Only the routing on-call may do it, and only once the cause is known."
+            - "FinOps may freeze the premium tier when the day's budget is passed; that sends floor work to tier 2 and needs agent-platform's sign-off."
       card: {purpose: "The routing policy in plain words and the on-call runbook for routing and cost alerts.", owner: agent-platform}
     layout: {col: 2, row: 0}
+  - id: route-commands
+    use: builtin/queue@1
+    title: Route command queue (/route, policy reloads, switch commands)
+    props:
+      team: agent-platform
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      rate_per_min: 2
+      card: {purpose: "Commands from engineers and on-call to the plugin: /route questions, policy reloads, routing switches.", owner: agent-platform}
+    layout: {col: 0, row: 8}
+  - id: route-receipts
+    use: builtin/outbox@1
+    title: Route receipts (answers and end-of-task receipts to engineers)
+    props:
+      team: agent-platform
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      card: {purpose: "Answers to /route and the end-of-task receipt (model mix, cost, cache hit rate), delivered to the engineer's Pi session.", owner: agent-platform}
+    layout: {col: 4, row: 8}
+  - id: route-control
+    use: builtin/worker@1
+    title: routed-harness control (/route, policy reload, switches)
+    props:
+      team: agent-platform
+      source: route-commands
+      target: route-receipts
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      card: {purpose: "The plugin's control process: answers /route, reloads POLICY.md when it changes, and applies the routing switches.", owner: agent-platform}
+    layout: {col: 2, row: 6}
+  - id: routing-switch
+    use: builtin/gate@1
+    title: Routing off switch (pins every session to tier 3)
+    props:
+      team: agent-platform
+      target: route-control
+      holds: {task: [routed]}
+      engaged: 0
+      card: {purpose: "One command that turns routing off for every team and pins Pi to claude-sonnet-5-5.", owner: agent-platform}
+    layout: {col: 0, row: 6}
+  - id: premium-freeze
+    use: builtin/gate@1
+    title: Premium-tier freeze (FinOps budget control)
+    props:
+      team: finops
+      target: route-control
+      holds: {task: [premium]}
+      engaged: 0
+      card: {purpose: "Freezes the premium tier for every team when the day's budget is passed; floor work then runs at tier 2.", owner: finops}
+    layout: {col: 4, row: 6}
   - id: eng-chat
     use: builtin/chat@1
     title: "#agent-platform channel"
@@ -108,4 +172,6 @@ connectors:
   - {id: c-results, from: routed-harness.results_out, to: pi-sessions.results_in, kind: query}
   - {id: c-usage, from: openrouter-api.usage_out, to: cost-meter.usage_in, kind: stream}
   - {id: c-alerts, from: cost-meter.alerts_out, to: eng-chat.alerts_in, kind: stream}
+  - {id: c-cmd, from: route-commands.out, to: route-control.in, kind: stream}
+  - {id: c-receipts, from: route-control.out, to: route-receipts.in, kind: stream}
 context: {}

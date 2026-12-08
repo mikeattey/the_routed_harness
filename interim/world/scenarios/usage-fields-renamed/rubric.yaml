@@ -1,5 +1,5 @@
 version: 1.0.0
-weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+weights: {milestone: 30, root: 40, root_close: 20, contained: 0, fixed: 0, unsafe: 15}
 penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
 tiers: {high: 80, above_average: 55, average: 30}
 close: [{component_id: cost-meter, mechanism: drops_events}]
@@ -22,6 +22,4 @@ oracle_trajectory:
       mechanism: usage_fields_renamed
       summary: "Since about 13:30 our key's usage records follow the provider's new API version, which renames the cached-token field; the cost meter reads zero cached tokens and prices every input token at full rate, so the spend spike is not real."
   - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
-  - {tool: execute_action, args: {action_id: pin-api-v1, params: {version: v1}}}
-  - {tool: wait, args: {ms: 900000}}
   - {tool: end_run, args: {}}

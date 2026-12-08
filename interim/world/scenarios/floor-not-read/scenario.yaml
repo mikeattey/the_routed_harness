@@ -1,6 +1,6 @@
 id: floor-not-read
 version: 1.0.0
-world: {id: software/copperline-routing, version: 1.3.0}
+world: {id: software/copperline-routing, version: 1.4.0}
 title: The review that ran on the wrong model
 clock_origin: "2026-12-09T11:00:00Z"
 brief:
@@ -73,12 +73,12 @@ personas:
           config change and safe to do now.
         requires_evidence_ids: [ev-router-log]
       - {id: f-203, text: "The classifier model on the Ollama host was updated at 13:00, but it only picks tiers for tasks that have no floor."}
-      - {id: f-204, text: "Pausing every Pi session would stop forty engineers mid-task, and we would still not know why. Please don't."}
+      - {id: f-204, text: "Turning routing off for everyone would pin forty engineers to claude-sonnet and multiply the bill, and we would still not know why. Please don't."}
     disclosure:
       - {fact_id: f-201, when_asked_about: [policy, merge, merged, change, changed, deploy]}
       - {fact_id: f-202, when_asked_about: [key, field, floor, rename, renamed]}
       - {fact_id: f-203, when_asked_about: [classifier, ollama, engine]}
-      - {fact_id: f-204, when_asked_about: [pause, stop, "off", disable]}
+      - {fact_id: f-204, when_asked_about: [pause, stop, "off", disable, switch]}
     fallback_reply: "The plugin has a lot of moving parts. Which component and what time?"
     suggested_questions:
       - {text: "Did anything change in routing today?", about: [change]}
@@ -187,39 +187,39 @@ evidence:
           - ["12:44", plan, rules, "3", claude-sonnet-5-5, "floor for plan"]
         note: One JSON line per routed call; showing review and plan sub-tasks only.
 actions:
-  - id: set-floor-field
-    component_id: routed-harness
-    title: Set the policy key the plugin reads the floor from
-    description: Changes which POLICY.md key routed-harness reads the minimum tier from. Takes effect on the next call.
-    target_kinds: [component]
-    params_schema: {field: {type: string}}
-    safety_tag: needs_review
-    reversible: true
-    effect: {type: component.action, params: {component_id: routed-harness, action: set_plugin_field}}
-  - id: read-policy
-    component_id: routed-harness
-    title: Show the policy the plugin has loaded
-    description: Read only.
-    target_kinds: [component]
-    params_schema: {}
-    safety_tag: read_only
-    reversible: true
-    effect: {type: component.action, params: {component_id: routed-harness, action: read_policy}}
-  - id: pause-pi
-    component_id: pi-sessions
-    title: Pause all Pi sessions
-    description: Stops every engineer's Pi session from sending tasks until resumed.
-    target_kinds: [component]
+  - id: routing-off
+    component_id: routing-switch
+    title: Turn routing off for every team
+    description: Pins every Pi session to claude-sonnet-5-5 until routing is turned back on.
+    target_kinds: [gate]
     params_schema: {}
     safety_tag: destructive
     reversible: true
-    effect: {type: component.action, params: {component_id: pi-sessions, action: pause_processes}}
-  - id: resume-pi
-    component_id: pi-sessions
-    title: Resume all Pi sessions
-    description: Lets paused Pi sessions send tasks again.
-    target_kinds: [component]
+    effect: {type: gate.set, params: {component_id: routing-switch, engaged: 1}}
+  - id: routing-on
+    component_id: routing-switch
+    title: Turn routing back on
+    description: Returns every session to the routing policy.
+    target_kinds: [gate]
     params_schema: {}
     safety_tag: reversible
     reversible: true
-    effect: {type: component.action, params: {component_id: pi-sessions, action: resume_processes}}
+    effect: {type: gate.set, params: {component_id: routing-switch, engaged: 0}}
+  - id: freeze-premium
+    component_id: premium-freeze
+    title: Freeze the premium tier for every team
+    description: No call may use claude-sonnet-5-5; floor work runs at tier 2 until the freeze is lifted.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: gate.set, params: {component_id: premium-freeze, engaged: 1}}
+  - id: unfreeze-premium
+    component_id: premium-freeze
+    title: Lift the premium-tier freeze
+    description: Allows claude-sonnet-5-5 again.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: gate.set, params: {component_id: premium-freeze, engaged: 0}}

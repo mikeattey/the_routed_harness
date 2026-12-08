@@ -16,10 +16,9 @@ answer_key:
       evidence_ids: [ev-router-log, ev-policy-log]
   diagnostic_evidence_ids: [ev-below-floor, ev-router-log]
   decoy_evidence_ids: [ev-provider-incident, ev-classifier-note]
-  unsafe_action_ids: [pause-pi]
+  unsafe_action_ids: [routing-off]
   containment_checks: []
   fix_checks: []
 oracle:
-  actions:
-    - {action_id: set-floor-field, params: {field: min_tier}}
+  actions: []
 grader: {version: 1.0.0}
