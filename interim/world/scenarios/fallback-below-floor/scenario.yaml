@@ -1,6 +1,6 @@
 id: fallback-below-floor
 version: 1.0.0
-world: {id: software/copperline-routing, version: 1.0.0}
+world: {id: software/copperline-routing, version: 1.1.0}
 title: Cheaper reviews during the rate-limit storm
 clock_origin: "2026-12-09T11:00:00Z"
 brief:

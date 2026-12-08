@@ -1,6 +1,6 @@
 # Copperline agent platform: the healthy world. No faults live here; incidents are scenarios.
 id: software/copperline-routing
-version: 1.0.0
+version: 1.1.0
 domain: software
 title: Copperline agent platform
 description: |
@@ -17,10 +17,17 @@ description: |
   host. Every decision is written as a JSON line to the decision records, and an engineer can type
   /route in Pi to see why the last call went where it did.
 
-  The plugin calls the provider directly; there is no gateway in between. The pool is three
-  Anthropic models: an economy, a standard and a premium tier. Prompt caching is on: a cached
-  read costs a tenth of the input price, and a cache entry lives for five minutes unless it is
-  read again.
+  The plugin calls the providers directly; there is no gateway of Copperline's own in between.
+  The pool spans two providers. Anthropic serves the three main tiers (haiku-5-5, sonnet-5-5,
+  opus-5-5): prompt caching must be asked for, a cached read costs a tenth of the input price
+  (less on the newest models), writing a cache entry costs 1.25 times input, and an entry lives
+  for five minutes unless it is read again. OpenRouter is the second provider: it serves
+  open-weight and other vendors' models for cheap sub-tasks and as a fallback; caching there
+  follows the underlying vendor (for OpenAI models it is automatic for prompts over 1,024
+  tokens, and the reported cached count is rounded down to a multiple of 128).
+
+  In this simulation every live call is drawn on the Anthropic connection; the OpenRouter
+  provider is shown with its prices and owner but carries no simulated traffic.
 
   Token usage from the provider flows to the cost meter, which prices it and alerts in
   #agent-platform when the day's budget is passed. A nightly job replays a fixed set of tasks
@@ -56,6 +63,11 @@ components:
     title: Anthropic API (provider)
     props: {economy_model: haiku-5-5, standard_model: sonnet-5-5, premium_model: opus-5-5, rpm_per_key: 300, tpm_per_key: 2000000, cached_price_bp: 1000}
     layout: {col: 4, row: 2}
+  - id: openrouter-api
+    use: software/llm-provider@1.0.0
+    title: OpenRouter API (second provider)
+    props: {economy_model: qwen3-coder, standard_model: gpt-5-mini, premium_model: gpt-5, rpm_per_key: 300, tpm_per_key: 2000000, cached_price_bp: 2500}
+    layout: {col: 4, row: 0}
   - id: cost-meter
     use: software/usage-meter@1.0.0
     title: Cost meter and dashboard
