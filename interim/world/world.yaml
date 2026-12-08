@@ -1,6 +1,6 @@
 # Copperline agent platform: the healthy world. No faults live here; incidents are scenarios.
 id: software/copperline-routing
-version: 1.2.0
+version: 1.3.0
 domain: software
 title: Copperline agent platform
 description: |
@@ -17,18 +17,18 @@ description: |
   host. Every decision is written as a JSON line to the decision records, and an engineer can type
   /route in Pi to see why the last call went where it did.
 
-  The plugin calls the providers directly; there is no gateway of Copperline's own in between.
-  The pool spans two providers. OpenRouter serves the hosted tiers: claude-sonnet-5-5 (premium),
-  gpt-5-mini (standard) and qwen3-coder (economy). Caching follows the model's own vendor:
-  Anthropic models cache only where the request marks a cache breakpoint, a cached read costs a
-  tenth of input or less and writing a cache entry costs 1.25 times input for a five-minute
-  lifetime; OpenAI models cache automatically for prompts over 1,024 tokens and report the cached
-  count rounded down to a multiple of 128. The second provider is the team's own Ollama host,
-  which serves qwen3:8b for the cheapest sub-tasks and for the classifier engine; it costs
-  nothing per token, so the policy prices it at a notional rate.
+  The pool is two models from two providers, in three tiers. Tier 1 is qwen3-8b on the team's
+  own Ollama host with thinking off; tier 2 is the same model with thinking on (qwen3-8b-think),
+  so stepping between tiers 1 and 2 changes reasoning effort, not model. Tier 3, the premium
+  tier and the floor for review and plan sub-tasks, is claude-sonnet-5-5 from Anthropic, reached
+  through OpenRouter, a gateway that forwards each request to the model's own vendor under one
+  key and one bill. Anthropic caching applies on that path: a request is cached only where it
+  marks a cache breakpoint, a cached read costs a tenth of input or less, and writing a cache
+  entry costs 1.25 times input for a five-minute lifetime. The local model costs nothing per
+  token, so the policy prices it at a notional rate.
 
-  In this simulation every live call is drawn on the OpenRouter connection; the Ollama host is
-  shown with its owner but carries no simulated traffic.
+  In this simulation every call, local or hosted, is drawn on one provider connection
+  (openrouter-api); the Ollama host is shown with its owner but carries no simulated traffic.
 
   Token usage from the provider flows to the cost meter, which prices it and alerts in
   #agent-platform when the day's budget is passed. A nightly job replays a fixed set of tasks
@@ -54,20 +54,20 @@ components:
       max_fallbacks: 1
       processes: 6
       plan_rpm: 300
-      economy_model: qwen3-coder
-      standard_model: gpt-5-mini
+      economy_model: qwen3-8b
+      standard_model: qwen3-8b-think
       premium_model: claude-sonnet-5-5
       api_key: platform-key
     layout: {col: 2, row: 2}
   - id: openrouter-api
     use: software/llm-provider@1.0.0
-    title: OpenRouter API (hosted models)
-    props: {economy_model: qwen3-coder, standard_model: gpt-5-mini, premium_model: claude-sonnet-5-5, rpm_per_key: 300, tpm_per_key: 2000000, cached_price_bp: 1000}
+    title: OpenRouter gateway (claude-sonnet-5-5)
+    props: {economy_model: qwen3-8b, standard_model: qwen3-8b-think, premium_model: claude-sonnet-5-5, rpm_per_key: 300, tpm_per_key: 2000000, cached_price_bp: 1000}
     layout: {col: 4, row: 2}
   - id: ollama-host
     use: software/llm-provider@1.0.0
-    title: Ollama host (local models)
-    props: {economy_model: "qwen3:8b", standard_model: "qwen3:8b", premium_model: "qwen3:8b", economy_price: 1, standard_price: 1, premium_price: 1, rpm_per_key: 60, tpm_per_key: 200000, cached_price_bp: 10000}
+    title: Ollama host (qwen3-8b)
+    props: {economy_model: qwen3-8b, standard_model: qwen3-8b-think, premium_model: qwen3-8b-think, economy_price: 1, standard_price: 1, premium_price: 1, rpm_per_key: 60, tpm_per_key: 200000, cached_price_bp: 10000}
     layout: {col: 4, row: 0}
   - id: cost-meter
     use: software/usage-meter@1.0.0

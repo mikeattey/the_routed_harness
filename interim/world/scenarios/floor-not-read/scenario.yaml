@@ -1,6 +1,6 @@
 id: floor-not-read
 version: 1.0.0
-world: {id: software/copperline-routing, version: 1.2.0}
+world: {id: software/copperline-routing, version: 1.3.0}
 title: The review that ran on the wrong model
 clock_origin: "2026-12-09T11:00:00Z"
 brief:
@@ -15,7 +15,7 @@ brief:
     reporter: selam
     channel: chat
     when: "14:30"
-    saw: "Pi's review of a payments PR missed an obvious double-charge bug, and /route says the review ran on gpt-5-mini, not claude-sonnet-5-5."
+    saw: "Pi's review of a payments PR missed an obvious double-charge bug, and /route says the review ran on qwen3-8b-think, not claude-sonnet-5-5."
     impact: Payments and auth changes are being reviewed by a cheaper model than the policy requires.
     ask: Can you find out why reviews are not on the premium model and get them back there?
 duration_virtual_ms: 18000000
@@ -37,11 +37,11 @@ personas:
     facts:
       - {id: f-101, text: "The PR changed the refund retry path. Pi's review said it looked fine; a human reviewer found the double charge in two minutes."}
       - {id: f-102, text: "Reviews this morning felt normal. The first one that felt off was a bit after one o'clock."}
-      - {id: f-103, text: "When I typed /route it said the review went to gpt-5-mini at tier 2. I thought reviews always ran on claude-sonnet."}
+      - {id: f-103, text: "When I typed /route it said the review went to qwen3-8b-think at tier 2. I thought reviews always ran on claude-sonnet."}
     disclosure:
       - {fact_id: f-101, when_asked_about: [pr, review, bug, missed]}
       - {fact_id: f-102, when_asked_about: [when, since, start, started, morning]}
-      - {fact_id: f-103, when_asked_about: [route, model, tier, gpt, claude, sonnet]}
+      - {fact_id: f-103, when_asked_about: [route, model, tier, qwen, claude, sonnet]}
     fallback_reply: "I only see what Pi tells me in my session. The routing side is agent-platform's."
     suggested_questions:
       - {text: "What did the review miss?", about: [review]}
@@ -52,7 +52,7 @@ personas:
       responsibilities: [the refunds and retries code in payments/, reviewing payments PRs]
       saw:
         - {at: "13:40", what: "A Pi review of a small auth change came back thinner than usual."}
-        - {at: "14:30", what: "Pi's review of a payments PR missed an obvious double-charge bug, and /route says the review ran on gpt-5-mini, not claude-sonnet-5-5.", about: [review, route]}
+        - {at: "14:30", what: "Pi's review of a payments PR missed an obvious double-charge bug, and /route says the review ran on qwen3-8b-think, not claude-sonnet-5-5.", about: [review, route]}
       knows:
         - Agent-platform owns the routing plugin and its policy; I just use Pi.
       normal:
@@ -94,7 +94,7 @@ personas:
         - The plugin reads POLICY.md at start-up and whenever it changes.
         - Every routing decision is written to the decision records with its tier and reason.
       normal:
-        - Every review and plan sub-task runs on claude-sonnet-5-5; other tasks are mostly gpt-5-mini.
+        - Every review and plan sub-task runs on claude-sonnet-5-5; other tasks are mostly qwen3-8b-think.
       relationships:
         - {person: selam, note: "payments engineer; heavy Pi user"}
 evidence:
@@ -103,7 +103,7 @@ evidence:
     kind: message
     title: "Selam in #agent-platform"
     available_from: {t_virtual_ms: 12600000}
-    generator: {name: message.text, params: {sender: "Selam · Payments engineering", text: "Pi's review of my payments PR missed an obvious double-charge bug. /route says it ran on gpt-5-mini. Aren't reviews supposed to be on claude-sonnet?"}}
+    generator: {name: message.text, params: {sender: "Selam · Payments engineering", text: "Pi's review of my payments PR missed an obvious double-charge bug. /route says it ran on qwen3-8b-think. Aren't reviews supposed to be on claude-sonnet?"}}
   - id: ev-msg-selam-followup
     component_id: eng-chat
     kind: message
@@ -181,8 +181,8 @@ evidence:
       params:
         cols: [time, path, engine, tier, model, reason]
         rows:
-          - ["14:27", review, rules, "2", gpt-5-mini, "default tier"]
-          - ["14:21", plan, rules, "2", gpt-5-mini, "default tier"]
+          - ["14:27", review, rules, "2", qwen3-8b-think, "default tier"]
+          - ["14:21", plan, rules, "2", qwen3-8b-think, "default tier"]
           - ["12:58", review, rules, "3", claude-sonnet-5-5, "floor for review"]
           - ["12:44", plan, rules, "3", claude-sonnet-5-5, "floor for plan"]
         note: One JSON line per routed call; showing review and plan sub-tasks only.
