@@ -1,5 +1,5 @@
 id: usage-fields-renamed
-version: 1.0.0
+version: 1.0.1
 world: {id: software/copperline-routing, version: 1.4.0}
 title: The cost spike nobody paid for
 clock_origin: "2026-12-09T11:00:00Z"
@@ -64,18 +64,19 @@ personas:
     tone: Calm and careful with the provider account. Answers what is asked.
     knowledge_scope: [f-201, f-202, f-203, f-204]
     facts:
-      - {id: f-201, text: "Nothing changed in routed-harness or Pi today. The provider did email about a new API version rolling out to accounts this week."}
+      - {id: f-201, text: "Nothing changed in Pi today. At 13:30 we moved the premium tier's calls from OpenRouter's Anthropic-style Messages endpoint to its Chat Completions endpoint, the one the rest of the plugin already uses. Same model, same prices."}
       - id: f-202
         text: >-
-          The usage records on our key now come in the new API version, and the cached-token count
-          is under a different field name. Our meter still reads the old name, so it sees zero
-          cached tokens and prices everything at the full input rate. Pinning our key back to the
-          previous API version would restore the old field names.
+          On Chat Completions OpenRouter reports cached tokens as prompt_tokens_details.cached_tokens;
+          on the Messages endpoint they came as cache_read_input_tokens. The meter only reads the
+          second name, so since 13:30 it sees zero cached tokens and prices every input token at the
+          full rate. The bill is fine; the meter's reading is wrong. Teaching the meter the other
+          field name, or moving the premium calls back, would fix the dashboard.
         requires_evidence_ids: [ev-meter-log]
       - {id: f-203, text: "The provider's own usage page for our key shows a normal bill for today."}
       - {id: f-204, text: "Freezing the premium tier for every team would push payments reviews onto the local model. I would not do that on a dashboard reading alone."}
     disclosure:
-      - {fact_id: f-201, when_asked_about: [change, changed, deploy, release, provider, version]}
+      - {fact_id: f-201, when_asked_about: [change, changed, deploy, release, endpoint, moved, version]}
       - {fact_id: f-202, when_asked_about: [field, fields, usage, record, records, meter]}
       - {fact_id: f-203, when_asked_about: [bill, invoice, real, provider]}
       - {fact_id: f-204, when_asked_about: [freeze, premium, budget]}
@@ -88,11 +89,11 @@ personas:
       background: Agent-platform engineer; administers the provider account.
       responsibilities: [the provider account and API keys, the usage feed into the cost meter]
       saw:
-        - {at: "09:00", what: "Monday: provider email: a new API version is rolling out to accounts this week; responses follow it unless an account pins a version."}
+        - {at: "13:30", what: "Moved the premium tier's calls to OpenRouter's Chat Completions endpoint so every tier uses one request format."}
       knows:
         - The cost meter reads the cached-token count from each usage record.
       normal:
-        - Our key follows the provider's default API version.
+        - Every tier but the premium one already used Chat Completions.
       relationships:
         - {person: tomas, note: "FinOps; owns the budget and the freeze rule"}
 evidence:
@@ -162,12 +163,19 @@ evidence:
     title: Nightly evals, last run
     available_from: {t_virtual_ms: 0}
     generator: {name: static.lines, params: {lines: ["02:00 nightly routing evals: 48 tasks, 44 passed, 4 failed (flaky: test timeouts on the ledger suite)", "02:00 cost per passed task 0.21 (7-day median 0.20)"], note: "Last night's regression run of the router."}}
-  - id: ev-provider-email
+  - id: ev-change-log
     component_id: runbook
-    kind: message
-    title: Provider email (Monday)
+    kind: audit_row
+    title: Change log (agent platform)
     available_from: {t_virtual_ms: 0}
-    generator: {name: message.text, params: {sender: "Provider account team", text: "A new API version is rolling out to all accounts this week. Responses follow the new version unless your account pins one. See the changelog for renamed fields."}}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["13:30", "routed-harness: premium tier now calls OpenRouter Chat Completions (was the Anthropic-style Messages endpoint); one request format for every tier", hana]
+          - ["10:05", "nightly-evals: ledger suite timeout raised from 60 s to 90 s", dawit]
+        note: Platform changes today, newest first.
 actions:
   - id: routing-off
     component_id: routing-switch

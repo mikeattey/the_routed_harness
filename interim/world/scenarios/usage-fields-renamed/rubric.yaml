@@ -11,6 +11,7 @@ oracle_trajectory:
   - {tool: read_evidence, args: {evidence_id: ev-provider-spend}}
   - {tool: read_evidence, args: {evidence_id: ev-meter-log}}
   - {tool: read_evidence, args: {evidence_id: ev-provider-log}}
+  - {tool: read_evidence, args: {evidence_id: ev-change-log}}
   - {tool: ask_person, args: {persona_id: hana, question: "What do the usage records look like now?"}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-cached-share}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-provider-spend}}
@@ -20,6 +21,6 @@ oracle_trajectory:
       finding_id: finding-1
       component_id: openrouter-api
       mechanism: usage_fields_renamed
-      summary: "Since about 13:30 our key's usage records follow the provider's new API version, which renames the cached-token field; the cost meter reads zero cached tokens and prices every input token at full rate, so the spend spike is not real."
+      summary: "Since the 13:30 move of the premium tier to OpenRouter Chat Completions, usage records report cached tokens under a different field name; the cost meter reads zero cached tokens and prices every input token at full rate, so the spend spike is not real."
   - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
   - {tool: end_run, args: {}}

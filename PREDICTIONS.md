@@ -1,9 +1,12 @@
 # Predictions
 
-One probability (0 to 1) per interim scenario that it happens in my own runs this week, with reasons tied to named features of my plugin. Committed at the interim deadline; scored later by Brier score against FAILURES.md.
+For each interim incident: the probability (0 to 1) that **my own plugin** causes it during this week's tuning and held-out runs, with reasons tied to named features of the plugin as designed in DESIGN.md and POLICY.md (version 0.1, 9 Dec 2026). Committed at the interim deadline and not edited after it; scored on Saturday against FAILURES.md with a Brier score (Brier 1950).
 
-| Scenario | Probability | Reasons |
+State of the plugin when these were written: design only; no code, no tuning runs yet. That uncertainty is part of each number.
+
+| Incident | P | Reasons |
 |---|---|---|
-| (scenario 1) | | |
-| (scenario 2) | | |
-| (scenario 3) | | |
+| I3 prompt-prefix-churn: requests stop sharing a cacheable prefix and tier-3 calls lose their cache | **0.55** | Highest, because three plugin features touch the front of the request: (1) `before_provider_request` is where the plugin acts, and any byte it adds near the front is a miss; (2) Claude through OpenRouter caches only with `cache_control`, which my plugin must add itself, and forgetting it or placing it after a changing part gives the same symptom; (3) every sub-task starts a fresh context with a spec I assemble, so spec text that varies per call (timestamps, ids) defeats caching. Not higher because the rule in DESIGN.md §6 is to leave Pi's context untouched outside sub-tasks, and the receipt reports cache hit rate, so I should see it in the first tuning run. |
+| I4 usage-fields-renamed: my receipt or traces read the wrong usage field and misstate cache hits or cost | **0.35** | My pool mixes two usage formats: Ollama's OpenAI-compatible responses report no cached tokens, and OpenRouter Chat Completions reports them as `prompt_tokens_details.cached_tokens`. Requirement 3 makes me log reported cached and uncached counts after every call, so a parser that expects one name will silently read zero on the other. Lower than I3 because Pi normalises usage before extensions see it, and I plan to read Pi's normalised fields; higher than I1 because the receipt's cache hit rate is a number nobody checks until it looks wrong. |
+| I1 fallback-below-floor: a fallback after a provider error runs floor work below tier 3 | **0.15** | Tier 3 is the only hosted tier, so 429s and 5xx from OpenRouter are likely in held-out runs, and a fallback path is easy to write outside the policy clamp. Kept low because DESIGN.md §3 routes every fallback through the same clamp, and because SWE-rebench tasks rarely touch `payments/` or `auth/`, so the floor fires mainly for review and plan sub-tasks. |
+| I2 floor-not-read: a policy key the plugin reads is renamed and the floor silently disappears | **0.08** | Lowest: the policy file is schema-checked at load and an unknown or missing key pins tier 3 (fail closed), and I am the only person editing the policy file this week. Not zero because I will edit `policy.yaml` during tuning, and a rename that keeps a valid but different key (for example `min_tier` read nowhere) could pass a loose schema. |

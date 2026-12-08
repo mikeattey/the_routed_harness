@@ -1,0 +1,21 @@
+# routed-harness policy file. Human-readable version: POLICY.md (keep both in step).
+version: 0.1
+engine: rules            # rules | classifier
+tiers:
+  1: {model: "ollama/qwen3:8b", effort: off}
+  2: {model: "ollama/qwen3:8b", effort: on}
+  3: {model: "openrouter/anthropic/claude-sonnet", effort: default}   # exact model id TBD
+cost_ceiling_per_task: 0.40     # notional units
+latency_target_ms: 20000
+floors:
+  - {match: {subtask: [review, plan]}, min_tier: 3}
+  - {match: {path_prefix: ["payments/", "auth/"]}, min_tier: 3}
+step_up:
+  - {when: failed_commands_in_a_row, at_least: 2}
+  - {when: failing_test_run, at_least: 1}
+  - {when: same_region_edits_without_test_change, at_least: 3}
+step_down:
+  - {when: passing_test_calls_in_a_row, at_least: 3, only_if: [cache_cold, new_subtask]}
+no_switch:
+  - {when: switch_estimate_exceeds_stay_estimate}
+on_invalid_policy: pin_tier_3
