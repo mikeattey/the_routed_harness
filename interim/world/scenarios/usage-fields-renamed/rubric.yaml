@@ -18,7 +18,7 @@ oracle_trajectory:
   - tool: submit_finding
     args:
       finding_id: finding-1
-      component_id: anthropic-api
+      component_id: openrouter-api
       mechanism: usage_fields_renamed
       summary: "Since about 13:30 our key's usage records follow the provider's new API version, which renames the cached-token field; the cost meter reads zero cached tokens and prices every input token at full rate, so the spend spike is not real."
   - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}

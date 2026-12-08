@@ -10,3 +10,4 @@ Paste each scenario's automatic Admission check result from Sim Hours (Import & 
 - World hash: sha256:fa195463048e69be9c6c404e4cc5b535cd1ce58ea2df7ee00c139812322c93e4
 - Healthy-day simulation (seed 7, 12 min): 0 provider 429s, 0 fallbacks, review/plan 100% on premium tier
 - v1.1.0 saved 9 Dec 2026 (adds OpenRouter as second provider). Hash sha256:c65913c157e1df99714472cba89c82e89be4e9a48b55311010e828c88eea9670. All four scenarios pin 1.1.0.
+- v1.2.0 saved 9 Dec 2026 (pool = OpenRouter + local Ollama, replacing Anthropic). Hash sha256:198b7dac473cf832f50c21c0a64cb179a855d2cf846fcf66f6a517b3937702ba. All four scenarios pin 1.2.0.

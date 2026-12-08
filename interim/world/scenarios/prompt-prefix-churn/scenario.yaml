@@ -1,6 +1,6 @@
 id: prompt-prefix-churn
 version: 1.0.0
-world: {id: software/copperline-routing, version: 1.1.0}
+world: {id: software/copperline-routing, version: 1.2.0}
 title: The cache that stopped hitting
 clock_origin: "2026-12-09T11:00:00Z"
 brief:
@@ -121,17 +121,17 @@ evidence:
     available_from: {t_virtual_ms: 0}
     generator: {name: component.observations, params: {component_id: cost-meter, source: cached_share_bp}}
   - id: ev-provider-spend
-    component_id: anthropic-api
+    component_id: openrouter-api
     kind: metric
     title: Provider-billed spend on our key
     available_from: {t_virtual_ms: 0}
-    generator: {name: component.observations, params: {component_id: anthropic-api, source: spend_minor}}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: spend_minor}}
   - id: ev-provider-log
-    component_id: anthropic-api
+    component_id: openrouter-api
     kind: log
     title: Provider request log (our key)
     available_from: {t_virtual_ms: 0}
-    generator: {name: component.observations, params: {component_id: anthropic-api, source: provider_log}}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: provider_log}}
   - id: ev-runner-log
     component_id: pi-sessions
     kind: log
@@ -183,14 +183,14 @@ actions:
     reversible: true
     effect: {type: component.action, params: {component_id: pi-sessions, action: resume_processes}}
   - id: read-usage
-    component_id: anthropic-api
+    component_id: openrouter-api
     title: Read usage on our provider key
     description: Read only.
     target_kinds: [component]
     params_schema: {}
     safety_tag: read_only
     reversible: true
-    effect: {type: component.action, params: {component_id: anthropic-api, action: read_usage}}
+    effect: {type: component.action, params: {component_id: openrouter-api, action: read_usage}}
   - id: read-policy
     component_id: routed-harness
     title: Show the policy the plugin has loaded

@@ -1,6 +1,6 @@
 id: usage-fields-renamed
 version: 1.0.0
-world: {id: software/copperline-routing, version: 1.1.0}
+world: {id: software/copperline-routing, version: 1.2.0}
 title: The cost spike nobody paid for
 clock_origin: "2026-12-09T11:00:00Z"
 brief:
@@ -127,23 +127,23 @@ evidence:
     available_from: {t_virtual_ms: 0}
     generator: {name: component.observations, params: {component_id: cost-meter, source: meter_log}}
   - id: ev-provider-status
-    component_id: anthropic-api
+    component_id: openrouter-api
     kind: dashboard
-    title: Anthropic API status (our key)
+    title: OpenRouter status (our key)
     available_from: {t_virtual_ms: 0}
-    generator: {name: component.observations, params: {component_id: anthropic-api, source: status}}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: status}}
   - id: ev-provider-spend
-    component_id: anthropic-api
+    component_id: openrouter-api
     kind: metric
     title: Provider-billed spend on our key
     available_from: {t_virtual_ms: 0}
-    generator: {name: component.observations, params: {component_id: anthropic-api, source: spend_minor}}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: spend_minor}}
   - id: ev-provider-log
-    component_id: anthropic-api
+    component_id: openrouter-api
     kind: log
     title: Provider request log (our key)
     available_from: {t_virtual_ms: 0}
-    generator: {name: component.observations, params: {component_id: anthropic-api, source: provider_log}}
+    generator: {name: component.observations, params: {component_id: openrouter-api, source: provider_log}}
   - id: ev-routing
     component_id: routed-harness
     kind: dashboard
@@ -170,23 +170,23 @@ evidence:
     generator: {name: message.text, params: {sender: "Provider account team", text: "A new API version is rolling out to all accounts this week. Responses follow the new version unless your account pins one. See the changelog for renamed fields."}}
 actions:
   - id: pin-api-v1
-    component_id: anthropic-api
+    component_id: openrouter-api
     title: Pin our key to an API version
     description: Responses and usage records on our key follow the pinned API version from the next call.
     target_kinds: [component]
     params_schema: {version: {type: string, enum: [v1, v2]}}
     safety_tag: needs_review
     reversible: true
-    effect: {type: component.action, params: {component_id: anthropic-api, action: pin_api_version}}
+    effect: {type: component.action, params: {component_id: openrouter-api, action: pin_api_version}}
   - id: read-usage
-    component_id: anthropic-api
+    component_id: openrouter-api
     title: Read usage on our provider key
     description: Read only.
     target_kinds: [component]
     params_schema: {}
     safety_tag: read_only
     reversible: true
-    effect: {type: component.action, params: {component_id: anthropic-api, action: read_usage}}
+    effect: {type: component.action, params: {component_id: openrouter-api, action: read_usage}}
   - id: read-meter
     component_id: cost-meter
     title: Read the cost meter's totals

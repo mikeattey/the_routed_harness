@@ -6,7 +6,7 @@ faults:
     params: {}
     inject_at: {t_virtual_ms: 0}
   - id: flt-3c91
-    target: anthropic-api
+    target: openrouter-api
     mechanism: rate_limit_cut
     visibility: silent
     params: {rpm: 18}

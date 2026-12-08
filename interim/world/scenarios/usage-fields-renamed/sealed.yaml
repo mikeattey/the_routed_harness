@@ -1,12 +1,12 @@
 faults:
   - id: flt-b44e
-    target: anthropic-api
+    target: openrouter-api
     mechanism: usage_fields_renamed
     visibility: silent
     params: {}
     inject_at: {after_beat: b-provider-release}
 answer_key:
-  root_causes: [{component_id: anthropic-api, mechanism: usage_fields_renamed}]
+  root_causes: [{component_id: openrouter-api, mechanism: usage_fields_renamed}]
   milestones:
     - id: m-1
       description: The provider's own billed spend is steady while the meter's spend and cached share changed at about 13:30
