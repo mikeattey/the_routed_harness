@@ -43,7 +43,7 @@ The plugin logs both estimates; after the call it logs the provider-reported cac
 
 ## 6. What a switch loses, and compaction
 
-- Pi drops another model's thinking blocks after a model switch; the new model sees the conversation without them (Pi docs; to be observed in our own container run).
+- Pi drops another model's thinking blocks after a model switch and restores a model's own thinking when switching back (observed 9 Dec, traces/observations/README.md). So a switch away and back costs the new model the old reasoning, not the old model.
 - Providers format tools and reasoning differently; the plugin does not rewrite them.
 - Pi's compaction replaces history with a summary; the plugin treats it as a cache reset (stay estimate = cold) and does not add or reorder anything at the front of the request, because any byte changed near the front is a cache miss (incident I3).
 
@@ -53,4 +53,4 @@ The plugin logs both estimates; after the call it logs the provider-reported cac
 
 ## 8. Does a model change take effect at the next LLM call?
 
-TBD (requirement 9). Test: in the Pi 1.8.0 container, a fake-provider session where an extension switches model between two calls; the provider log shows which model served each call. Result and raw log go here and in SOURCES.md.
+Partly answered (requirement 9): across separate `pi -p -c` invocations, the request's `model` changed at the very next call (Observation 1, proxy log). Still to test: a change made by an extension in the middle of one run, with the same logging proxy showing which model served each call.
