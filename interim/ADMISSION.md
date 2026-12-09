@@ -2,8 +2,12 @@
 
 Paste each scenario's automatic Admission check result from Sim Hours (Import & check).
 
-| Scenario | Admitted? | Notes |
-|---|---|---|
+| Scenario | Version | Admitted? | Date | Notes |
+|---|---|---|---|---|
+| I2 floor-not-read | 1.0.1 | **admitted** | 9 Dec 2026 | Passed on the project page's Check after component_state fix check + component.act fix were added. |
+| I1 fallback-below-floor | 1.0.1 | failed | 9 Dec 2026 | `oracle_did_not_repair`: no action in the world repairs the fallback, so the fix check (router below_floor = 0) fails after the oracle run. Kept as written work. |
+| I3 prompt-prefix-churn | 1.0.1 | pending | | Expected to fail like I1: no action repairs the Pi prefix change. |
+| I4 usage-fields-renamed | 1.0.2 | pending | | Has a real fix (pin the premium tier back to the Messages-style endpoint). |
 
 ## World
 - v1.0.0 saved 8 Dec 2026 as draft `software/michael-abebe2-copperline-routing` v1.0.0 (written as `software/copperline-routing`; Sim Hours adds the handle)
@@ -13,3 +17,9 @@ Paste each scenario's automatic Admission check result from Sim Hours (Import & 
 - v1.2.0 saved 9 Dec 2026 (pool = OpenRouter + local Ollama, replacing Anthropic). Hash sha256:198b7dac473cf832f50c21c0a64cb179a855d2cf846fcf66f6a517b3937702ba. All four scenarios pin 1.2.0.
 - v1.3.0 saved 9 Dec 2026 (pool = qwen3-8b local, tiers 1-2 by thinking off/on, + claude-sonnet-5-5 via OpenRouter, tier 3). Hash sha256:f80b77c03c86f03d41fde285e4bde90401756b099bc30d2c5d8a648bf3a48d1b. All four scenarios pin 1.3.0.
 - v1.4.0 saved 9 Dec 2026 via the project page's Upload package (zip): adds route-control worker, route-commands queue, route-receipts outbox, routing-switch and premium-freeze gates, POLICY.md and runbook docs. Saved with the four scenarios as drafts (each 1.0.0).
+
+## Admission log (what happened, 8-9 Dec 2026)
+- 8 Dec night to 9 Dec ~13:00: MCP `scenario_check` returned `admission_busy`; project-page Check returned HTTP 504; the site was unreachable around 02:30. Nothing could be admitted.
+- 9 Dec ~13:10: Admission ran again. I2 1.0.0 failed `no_symptom_checks` (no fix check to observe drift): until that day's platform update there was no check type for library (composed) components.
+- 9 Dec: the updated authoring skill added `component_state` checks and `component.act` effects. Each incident got a fix check on its root-cause component; I2 and I4 got real fixes. I2 1.0.1 admitted.
+- 9 Dec: I1 1.0.1 failed `oracle_did_not_repair`: Admission requires the perfect solve to repair the system, and no library action fixes a fallback that ignores the floor (I3 has the same limit). Decision: add I5, built on the plugin's control worker, which has built-in rollback and redrive actions.
