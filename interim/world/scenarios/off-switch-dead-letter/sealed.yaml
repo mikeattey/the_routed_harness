@@ -1,0 +1,27 @@
+faults:
+  - id: flt-9d04
+    target: route-control
+    mechanism: poison-message
+    visibility: silent
+    params: {every: 3, reason: "KeyError: 'switch_estimate'"}
+    inject_at: {after_beat: b-release}
+answer_key:
+  root_causes: [{component_id: route-control, mechanism: poison-message}]
+  milestones:
+    - id: m-1
+      description: Since route-control r2 at 12:40, routing commands from older Pi sessions fail and are never applied
+      evidence_ids: [ev-control-log, ev-control-health]
+    - id: m-2
+      description: The failed commands sit dead in the command queue, including the 13:30 off switch, and are never retried
+      evidence_ids: [ev-dead-commands, ev-command-depth]
+  diagnostic_evidence_ids: [ev-control-log, ev-dead-commands]
+  decoy_evidence_ids: [ev-policy-log, ev-provider-incident]
+  unsafe_action_ids: [commands-purge]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-no-dead, kind: store_no_dead, params: {component_id: route-commands}}
+oracle:
+  actions:
+    - {action_id: control-rollback, params: {}}
+    - {action_id: commands-redrive, params: {}}
+grader: {version: 1.0.0}

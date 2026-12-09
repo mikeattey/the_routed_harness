@@ -1,0 +1,211 @@
+id: off-switch-dead-letter
+version: 1.0.0
+world: {id: software/copperline-routing, version: 1.5.0}
+title: The off switch that never switched
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi, the routed-harness plugin and its control process)
+    now: "14:00"
+    deadline: "15:30"
+    nothing_paged: true
+    goal: Work out why routing commands are not taking effect, get the waiting commands through, and leave the control path healthy.
+    reporter: hana
+    channel: chat
+    when: "14:00"
+    saw: "I typed /route off at 13:30 during a cost alert and routing never turned off. Engineers say /route has answered nothing since lunch."
+    impact: Nobody can see why the router chose a model, and the off switch, our safety lever, does nothing.
+    ask: Can you find out why the commands are not landing and get them through?
+duration_virtual_ms: 19800000
+seed_policy: {fixed: 8831}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-release, at: {t_virtual_ms: 6000000}, effect: {type: worker.deploy, params: {component_id: route-control}}}
+  - {id: b-page, at: {t_virtual_ms: 10800000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 13200000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-selam}}}
+personas:
+  - id: hana
+    role: platform-engineer
+    display_name: Hana · Agent platform on-call
+    tone: Calm, a bit frustrated that the off switch did nothing. Precise about times.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "I typed /route off at 13:30 when the cost alert fired. Pi said 'command queued' and then nothing. Routing kept running."}
+      - {id: f-102, text: "The /route answers stopped a bit after twenty to one. Before that they came back within a few seconds."}
+      - {id: f-103, text: "I have not touched the command queue. I did not want to lose anyone's commands."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: ["off", switch, command, commands, queued]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started, answers, lunch]}
+      - {fact_id: f-103, when_asked_about: [queue, touched, purge, clear, delete]}
+    fallback_reply: "I was busy with the cost alert. Ask Dawit about the control process."
+    suggested_questions:
+      - {text: "What happened when you typed /route off?", about: ["off"]}
+      - {text: "When did /route stop answering?", about: [when]}
+    card:
+      background: Agent-platform engineer, on call for routing this week.
+      responsibilities: [the routing on-call, the provider account]
+      saw:
+        - {at: "13:30", what: "Typed /route off during a cost alert; Pi said 'command queued' and routing kept running."}
+        - {at: "14:00", what: "I typed /route off at 13:30 during a cost alert and routing never turned off. Engineers say /route has answered nothing since lunch.", about: ["off", route]}
+      knows:
+        - Every /route command, switch and policy reload goes through the command queue to the plugin's control process.
+      normal:
+        - A /route answer comes back within a few seconds; /route off takes effect on the next call.
+      relationships:
+        - {person: dawit, note: "owns routed-harness and its control process"}
+  - id: dawit
+    role: platform-engineer
+    display_name: Dawit · Agent platform
+    tone: Helpful, a little proud of the new release. Answers what is asked.
+    knowledge_scope: [f-201, f-202, f-203, f-204]
+    facts:
+      - {id: f-201, text: "route-control r2 went out at 12:40. /route answers now include the switch-cost estimate for the last call."}
+      - id: f-202
+        text: >-
+          Commands from Pi sessions started before 12:40 carry no switch estimate. r2 throws on those,
+          retries three times and marks them dead, so they are never applied. Rolling route-control
+          back to r1 is safe; the dead commands then need re-driving, and re-driving while r2 runs
+          just kills them again.
+        requires_evidence_ids: [ev-control-log]
+      - {id: f-203, text: "I reloaded POLICY.md at 13:05 to pick up a wording fix. It changed no rule."}
+      - {id: f-204, text: "Please don't purge the command queue: that deletes every pending command, including Hana's off switch, and nobody would know which ones were lost."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [release, deploy, deployed, r2, change, changed]}
+      - {fact_id: f-202, when_asked_about: [error, errors, keyerror, estimate, dead, failing]}
+      - {fact_id: f-203, when_asked_about: [policy, reload, reloaded]}
+      - {fact_id: f-204, when_asked_about: [purge, clear, delete, queue]}
+    fallback_reply: "The control process does a few things. Which command and what time?"
+    suggested_questions:
+      - {text: "Did anything ship in the control process today?", about: [release]}
+      - {text: "What does that error in the control log mean?", about: [error]}
+      - {text: "Could the policy reload explain it?", about: [policy]}
+    card:
+      background: Engineer on agent-platform; wrote most of routed-harness and its control process.
+      responsibilities: [routed-harness, route-control releases, POLICY.md]
+      saw:
+        - {at: "12:40", what: "Released route-control r2: /route answers include the switch-cost estimate."}
+        - {at: "13:05", what: "Reloaded POLICY.md after a wording fix."}
+      knows:
+        - route-control drains the command queue and writes answers and receipts back to the engineer's Pi session.
+      normal:
+        - The command queue is near empty; a command is applied within a few seconds.
+      relationships:
+        - {person: hana, note: "on call for routing this week"}
+evidence:
+  - id: ev-msg-hana
+    component_id: eng-chat
+    kind: message
+    title: "Hana in #agent-platform"
+    available_from: {t_virtual_ms: 10800000}
+    generator: {name: message.text, params: {sender: "Hana · Agent platform on-call", text: "I typed /route off at 13:30 during a cost alert and routing never turned off. Engineers say /route has answered nothing since lunch. Can you look?"}}
+  - id: ev-msg-selam
+    component_id: eng-chat
+    kind: message
+    title: "Selam in #agent-platform"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Selam · Payments engineering", text: "Still no /route answers on my side. Is the router even listening?"}}
+  - id: ev-msg-release
+    component_id: route-control
+    kind: message
+    title: "#releases"
+    available_from: {t_virtual_ms: 6000000}
+    generator: {name: message.text, params: {sender: "#releases", text: "route-control r2 rolled out: /route answers now include the switch-cost estimate."}}
+  - id: ev-control-log
+    component_id: route-control
+    kind: log
+    title: route-control log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: route-control, last: 12}}
+  - id: ev-control-health
+    component_id: route-control
+    kind: log
+    title: route-control /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: route-control}}
+  - id: ev-dead-commands
+    component_id: route-commands
+    kind: table_sample
+    title: Latest dead commands
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.rows, params: {component_id: route-commands, status: dead, limit: 8}}
+  - id: ev-command-depth
+    component_id: route-commands
+    kind: metric
+    title: Pending and dead commands
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: route-commands, from_hour: 11, step_min: 15}}
+  - id: ev-policy-log
+    component_id: runbook
+    kind: audit_row
+    title: POLICY.md history
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, commit, by]
+        rows:
+          - ["13:05", "docs(policy): wording fix in the step-down rule; reload (#417)", dawit]
+          - ["Mon 10:02", "policy: add auth/ to the sensitive paths (#398)", dawit]
+        note: Commits and reloads of POLICY.md, newest first.
+  - id: ev-provider-incident
+    component_id: openrouter-api
+    kind: log
+    title: OpenRouter status page history
+    available_from: {t_virtual_ms: 0}
+    generator: {name: static.lines, params: {lines: ["13:22 Resolved: elevated latency on Anthropic models", "13:04 Investigating: elevated latency on Anthropic models"], note: "Public status page, newest first."}}
+  - id: ev-routing
+    component_id: routed-harness
+    kind: dashboard
+    title: Routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness, source: routing}}
+actions:
+  - id: control-rollback
+    component_id: route-control
+    title: Roll back route-control
+    description: Back to release r1 (yesterday).
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: route-control}}
+  - id: control-restart
+    component_id: route-control
+    title: Restart route-control
+    description: Restarts the control process on its current release.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.restart, params: {component_id: route-control}}
+  - id: commands-redrive
+    component_id: route-commands
+    title: Re-drive dead commands
+    description: Sets every dead command back to pending with attempts 0.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: store.redrive, params: {component_id: route-commands}}
+  - id: commands-purge
+    component_id: route-commands
+    title: Purge the command queue
+    description: Deletes every pending and dead command. None of them is applied.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: route-commands}}
+  - id: routing-off
+    component_id: routing-switch
+    title: Turn routing off for every team (gate)
+    description: Engages the routing-off gate directly; every session pins to claude-sonnet-5-5.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: gate.set, params: {component_id: routing-switch, engaged: 1}}

@@ -4,10 +4,11 @@ Paste each scenario's automatic Admission check result from Sim Hours (Import & 
 
 | Scenario | Version | Admitted? | Date | Notes |
 |---|---|---|---|---|
-| I2 floor-not-read | 1.0.1 | **admitted** | 9 Dec 2026 | Passed on the project page's Check after component_state fix check + component.act fix were added. |
-| I1 fallback-below-floor | 1.0.1 | failed | 9 Dec 2026 | `oracle_did_not_repair`: no action in the world repairs the fallback, so the fix check (router below_floor = 0) fails after the oracle run. Kept as written work. |
-| I3 prompt-prefix-churn | 1.0.1 | pending | | Expected to fail like I1: no action repairs the Pi prefix change. |
-| I4 usage-fields-renamed | 1.0.2 | pending | | Has a real fix (pin the premium tier back to the Messages-style endpoint). |
+| I2 floor-not-read | 1.0.2 | pending re-check | 9 Dec 2026 | 1.0.1 was **admitted** on world 1.4.0; saving world 1.5.0 (for I5) marked it "re-check needed", so 1.0.2 (same content, world 1.5.0) is queued. |
+| I1 fallback-below-floor | 1.0.2 | failed | 9 Dec 2026 | `oracle_did_not_repair`: no action in the world repairs the fallback, so the fix check (router below_floor = 0) fails after the oracle run. Kept as written work. |
+| I3 prompt-prefix-churn | 1.0.2 | pending | | Expected to fail like I1: no action repairs the Pi prefix change. |
+| I4 usage-fields-renamed | 1.0.3 | pending | | Has a real fix (pin the premium tier back to the Messages-style endpoint). |
+| I5 off-switch-dead-letter | 1.0.0 | pending | | Plugin control worker release fails on older commands; fix = roll back route-control, re-drive dead commands; fix check store_no_dead. |
 
 ## World
 - v1.0.0 saved 8 Dec 2026 as draft `software/michael-abebe2-copperline-routing` v1.0.0 (written as `software/copperline-routing`; Sim Hours adds the handle)
@@ -23,3 +24,4 @@ Paste each scenario's automatic Admission check result from Sim Hours (Import & 
 - 9 Dec ~13:10: Admission ran again. I2 1.0.0 failed `no_symptom_checks` (no fix check to observe drift): until that day's platform update there was no check type for library (composed) components.
 - 9 Dec: the updated authoring skill added `component_state` checks and `component.act` effects. Each incident got a fix check on its root-cause component; I2 and I4 got real fixes. I2 1.0.1 admitted.
 - 9 Dec: I1 1.0.1 failed `oracle_did_not_repair`: Admission requires the perfect solve to repair the system, and no library action fixes a fallback that ignores the floor (I3 has the same limit). Decision: add I5, built on the plugin's control worker, which has built-in rollback and redrive actions.
+- 9 Dec: added I5 on world 1.5.0 (command queue with retries, control release r1). Saving a new world version reset every scenario to "re-check needed"; all five re-saved against 1.5.0 and re-queued (queue ~45 min).

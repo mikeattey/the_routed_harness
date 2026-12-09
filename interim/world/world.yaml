@@ -1,6 +1,6 @@
 # Copperline agent platform: the healthy world. No faults live here; incidents are scenarios.
 id: software/copperline-routing
-version: 1.4.0
+version: 1.5.0
 domain: software
 title: Copperline agent platform
 description: |
@@ -116,8 +116,14 @@ components:
     props:
       team: agent-platform
       ports: [{id: in, direction: in}, {id: out, direction: out}]
-      rate_per_min: 2
-      card: {purpose: "Commands from engineers and on-call to the plugin: /route questions, policy reloads, routing switches.", owner: agent-platform}
+      stat: about 4 commands a minute
+      config: [[Carries, "/route, /route off, /route on, policy reloads"], [Retry, "linear, 1 min x attempts"], [Dead after, 3 attempts], [Alarm, none]]
+      rate_per_min: 4
+      first_id: 51000
+      max_attempts: 3
+      retry_after_min: 1
+      backoff: linear
+      card: {purpose: "Commands from engineers and on-call to the plugin: /route questions, policy reloads, routing switches.", owner: agent-platform, quirks: ["A command that fails three times is marked dead and is not retried; nothing alarms on dead commands."]}
     layout: {col: 0, row: 8}
   - id: route-receipts
     use: builtin/outbox@1
@@ -134,6 +140,9 @@ components:
       team: agent-platform
       source: route-commands
       target: route-receipts
+      batch_per_min: 60
+      stat: 1 replica, release r1
+      config: [[Drains, route-commands], [Writes, route-receipts], [Release, r1]]
       ports: [{id: in, direction: in}, {id: out, direction: out}]
       card: {purpose: "The plugin's control process: answers /route, reloads POLICY.md when it changes, and applies the routing switches.", owner: agent-platform}
     layout: {col: 2, row: 6}
