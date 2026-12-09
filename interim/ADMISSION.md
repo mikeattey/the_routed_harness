@@ -7,7 +7,7 @@ Paste each scenario's automatic Admission check result from Sim Hours (Import & 
 | I2 floor-not-read | 1.0.2 | **admitted** | 9 Dec 2026 | Admitted on world 1.5.0 (1.0.1 had been admitted on 1.4.0 earlier the same day). |
 | I1 fallback-below-floor | 1.0.2 | failed | 9 Dec 2026 | `oracle_did_not_repair`: no action in the world repairs the fallback, so the fix check (router below_floor = 0) fails after the oracle run. Kept as written work. |
 | I3 prompt-prefix-churn | 1.0.2 | pending | | Expected to fail like I1: no action repairs the Pi prefix change. |
-| I4 usage-fields-renamed | 1.0.4 | pending | | 1.0.3 failed `symptom_not_in_evidence`: the meter's cached-share metric and log read the same with and without the fault. 1.0.4 uses the provider status dashboard (shows api v2 instead of v1) as diagnostic evidence. |
+| I4 usage-fields-renamed | 1.0.4 | **admitted** | 9 Dec 2026 | 1.0.3 failed `symptom_not_in_evidence`: the meter's cached-share metric and log read the same with and without the fault. 1.0.4 uses the provider status dashboard (shows api v2 instead of v1) as diagnostic evidence. |
 | I5 off-switch-dead-letter | 1.0.0 | **admitted** | 9 Dec 2026 | Plugin control worker release fails on older commands; fix = roll back route-control, re-drive dead commands; fix check store_no_dead. |
 
 ## World
@@ -27,3 +27,4 @@ Paste each scenario's automatic Admission check result from Sim Hours (Import & 
 - 9 Dec: added I5 on world 1.5.0 (command queue with retries, control release r1). Saving a new world version reset every scenario to "re-check needed"; all five re-saved against 1.5.0 and re-queued (queue ~45 min).
 - 9 Dec ~16:48: queue barely moving (I4 #23 -> #22 in ~15 min; I5 #61; I2 #84). Asked staff on Slack. Staff reply: they are working on the queue and face compute capacity constraints from the volume of checks; an update within two hours on whether the submission deadline will be extended.
 - 9 Dec ~17:10: I2 1.0.2 and I5 1.0.0 admitted (2 of 3). I4 1.0.3 failed symptom_not_in_evidence; fixed in 1.0.4.
+- 9 Dec ~18:20: I4 1.0.4 admitted. Project checklist all green: 3 of 3 admitted, 3 sealed halves complete; Submit enabled.
