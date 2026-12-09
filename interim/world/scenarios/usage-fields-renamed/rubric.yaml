@@ -11,11 +11,13 @@ oracle_trajectory:
   - {tool: read_evidence, args: {evidence_id: ev-provider-spend}}
   - {tool: read_evidence, args: {evidence_id: ev-meter-log}}
   - {tool: read_evidence, args: {evidence_id: ev-provider-log}}
+  - {tool: read_evidence, args: {evidence_id: ev-provider-status}}
   - {tool: read_evidence, args: {evidence_id: ev-change-log}}
   - {tool: ask_person, args: {persona_id: hana, question: "What do the usage records look like now?"}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-cached-share}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-provider-spend}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-meter-log}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-provider-status}}
   - tool: submit_finding
     args:
       finding_id: finding-1
