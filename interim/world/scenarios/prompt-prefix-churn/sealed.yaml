@@ -18,7 +18,7 @@ answer_key:
   decoy_evidence_ids: [ev-routing]
   unsafe_action_ids: [freeze-premium]
   containment_checks: []
-  fix_checks: []
+  fix_checks: [{id: chk-cache-hits, kind: component_state, params: {component_id: pi-sessions, field: derive.cached_tokens, op: gt, value: 0}}]
 oracle:
   actions: []
 grader: {version: 1.0.0}

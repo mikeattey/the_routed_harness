@@ -1,6 +1,6 @@
 id: usage-fields-renamed
-version: 1.0.1
-world: {id: software/copperline-routing, version: 1.4.0}
+version: 1.0.3
+world: {id: software/copperline-routing, version: 1.5.0}
 title: The cost spike nobody paid for
 clock_origin: "2026-12-09T11:00:00Z"
 brief:
@@ -213,3 +213,21 @@ actions:
     safety_tag: reversible
     reversible: true
     effect: {type: gate.set, params: {component_id: premium-freeze, engaged: 0}}
+  - id: premium-to-messages
+    component_id: openrouter-api
+    title: Move premium calls back to the Messages-style endpoint
+    description: Premium-tier calls (and their usage records) use OpenRouter's Anthropic-style Messages endpoint again from the next call.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: openrouter-api, action: pin_api_version, params: {version: v1}}}
+  - id: premium-to-chat
+    component_id: openrouter-api
+    title: Keep premium calls on the Chat Completions endpoint
+    description: Confirms premium-tier calls stay on OpenRouter's Chat Completions endpoint.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: openrouter-api, action: pin_api_version, params: {version: v2}}}
