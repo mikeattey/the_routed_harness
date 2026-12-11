@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { decide, estimateTier, extractFeatures, loadPolicy, rulesEngine, type RouterState, type Suggestion } from "../src/core.ts";
+import { parseRoute, decide, estimateTier, extractFeatures, loadPolicy, rulesEngine, type RouterState, type Suggestion } from "../src/core.ts";
 
 const text = readFileSync(new URL("../policy.json", import.meta.url), "utf8");
 const { policy, valid } = loadPolicy(text);
@@ -97,4 +97,10 @@ test("a renamed floor id fails the check and pins tier 3 (interim I2)", () => {
   const r = loadPolicy(JSON.stringify(raw));
   assert.equal(r.valid, false);
   assert.ok(r.errors.some((e) => e.includes("floor-planning")));
+});
+
+test("Arch-Router route parsing accepts single and double quotes", () => {
+  assert.equal(parseRoute("{'route': 'code_edit'}")?.[1], "code_edit");
+  assert.equal(parseRoute('{"route": "hard_debugging"}')?.[1], "hard_debugging");
+  assert.equal(parseRoute("no route here"), null);
 });

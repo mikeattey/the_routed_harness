@@ -201,6 +201,11 @@ export const rulesEngine: Engine = {
   },
 };
 
+/** Arch-Router answers {'route': 'x'} (single quotes, seen 12 Dec 2026) or {"route": "x"}. */
+export function parseRoute(text: string): RegExpExecArray | null {
+  return /["']route["']\s*:\s*["']([a-z_]+)["']/.exec(text);
+}
+
 /** Engine C: Arch-Router-1.5B on the team's Ollama host. Advice from text; fails over to rules. */
 export function archRouterEngine(ollamaUrl: string, model: string, timeoutMs = 15000): Engine {
   const routes = [
@@ -225,7 +230,7 @@ export function archRouterEngine(ollamaUrl: string, model: string, timeoutMs = 1
         });
         clearTimeout(timer);
         const j: any = await r.json();
-        const m = /"route"\s*:\s*"([a-z_]+)"/.exec(j?.message?.content ?? "");
+        const m = parseRoute(j?.message?.content ?? "");
         const route = m?.[1] ?? "other";
         const tier = toTier[route];
         if (!tier) { const s = await rulesEngine.suggest(f, text); return { ...s, engine: "arch_router->rules", reason: `arch router said '${route}'; ${s.reason}` }; }
