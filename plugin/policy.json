@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "note": "Plain-English version: POLICY.md. Keep both in step. Every rule below has code in plugin/src/policy.ts.",
+  "note": "Plain-English version: POLICY.md. Keep both in step. Every rule below has code in plugin/src/core.ts (decide).",
   "engine": "rules",
   "pinned_model_when_off": 3,
   "tiers": {

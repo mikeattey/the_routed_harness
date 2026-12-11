@@ -70,6 +70,14 @@ test("step-up on two failed commands; step-down blocked by dwell", async () => {
   assert.equal(d2.tier, 3); assert.equal(d2.rule, "stay-min-dwell");
 });
 
+test("engine preference alone does not skip dwell (thrash fix, tune-best-2 call 7)", () => {
+  const up: Suggestion = { tier: 3, confidence: 0.5, reason: "no clear signal", engine: "rules" };
+  const d = decide(policy, true, up, feat({}) as any, { ...fresh(), tier: 2, calls_on_tier: 1 }, noCache, Date.now(), 100, 0, win);
+  assert.equal(d.tier, 2); assert.equal(d.rule, "stay-min-dwell");
+  const d2 = decide(policy, true, up, feat({ failed_in_row: 2 }) as any, { ...fresh(), tier: 2, calls_on_tier: 1 }, noCache, Date.now(), 100, 0, win);
+  assert.equal(d2.tier, 3); assert.equal(d2.rule, "up-failed-commands");
+});
+
 test("context fit: a prompt too big for the local window forces tier 3", () => {
   const down: Suggestion = { tier: 1, confidence: 1, reason: "t", engine: "t" };
   const w = (t: number) => (t === 3 ? 1000000 : 16384);

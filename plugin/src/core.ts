@@ -329,9 +329,12 @@ export function decide(p: Policy, valid: boolean, s: Suggestion, f: Features, st
       || (u.id === "up-failing-tests" && f.failing_test_after_edit)
       || (u.id === "up-repeated-edits" && f.same_file_edits >= u.at_least)
       || (u.id === "up-no-progress" && f.turns_without_progress >= u.at_least);
-    if (hit && u.to_tier > tier) { tier = u.to_tier; rule = u.id; considered.push(u.id); }
+    if (hit && u.to_tier >= tier) { tier = u.to_tier; rule = u.id; considered.push(u.id); }
   }
-  const steppingUp = tier > current;
+  // Only a step-up rule may skip the no-switch checks. An engine that merely prefers a higher tier
+  // (e.g. rules' "no clear signal", confidence 0.5) is held to dwell and cost like any other move:
+  // tuning run tune-best-2, call 7, stepped 2 -> 3 on that advice after 3 calls and lost a warm cache.
+  const steppingUp = tier > current && rule !== `engine:${s.engine}`;
 
   // Ceiling: once the task's estimated spend reaches the ceiling, no step up above tier 2 (floors still win).
   if (st.spend_usd >= p.cost_ceiling_per_task_usd && tier > 2) { tier = 2; rule = p.ceiling.id; considered.push(p.ceiling.id); }
@@ -347,7 +350,7 @@ export function decide(p: Policy, valid: boolean, s: Suggestion, f: Features, st
     }
   }
 
-  // No-switch rules, for step-downs and engine moves (a step-up for quality is allowed to cost more).
+  // No-switch rules, for step-downs and engine moves (a step-up rule for quality is allowed to cost more).
   if (tier !== current && !steppingUp) {
     if (st.calls_on_tier < dwell) { considered.push("stay-min-dwell"); tier = current; rule = "stay-min-dwell"; }
     else {
