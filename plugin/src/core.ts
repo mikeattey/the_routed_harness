@@ -43,6 +43,17 @@ export function loadPolicy(text: string): PolicyLoad {
   }
   need(Array.isArray(p.floors) && p.floors.every((f: any) => [1, 2, 3].includes(f.min_tier)), "floors must list min_tier 1-3");
   need(Array.isArray(p.step_up), "step_up missing");
+  // decide() matches rules by id, so a renamed id would silently switch a rule off (interim incident I2).
+  const known: Record<string, string[]> = {
+    floors: ["floor-plan", "floor-review", "floor-sensitive-path"],
+    step_up: ["up-failed-commands", "up-failing-tests", "up-repeated-edits", "up-no-progress"],
+    step_down: ["down-after-success"], no_switch: ["stay-min-dwell", "stay-cost"],
+  };
+  for (const [k, ids] of Object.entries(known)) {
+    const have: string[] = Array.isArray(p[k]) ? p[k].map((r: any) => r?.id) : [];
+    for (const id of have) need(ids.includes(id), `${k}: unknown rule id '${id}'`);
+    for (const id of ids) need(have.includes(id), `${k}: rule '${id}' missing`);
+  }
   need(Array.isArray(p.step_down), "step_down missing");
   need(Array.isArray(p.no_switch), "no_switch missing");
   need(typeof p.cost_ceiling_per_task_usd === "number", "cost_ceiling_per_task_usd missing");

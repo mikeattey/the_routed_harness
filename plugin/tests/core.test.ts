@@ -90,3 +90,11 @@ test("routing off pins the configured tier", () => {
   const d = decide(policy, true, s, feat() as any, { ...fresh(), off: true }, noCache, Date.now(), 100, 0, win);
   assert.equal(d.tier, policy.pinned_model_when_off); assert.equal(d.rule, "routing-off");
 });
+
+test("a renamed floor id fails the check and pins tier 3 (interim I2)", () => {
+  const raw = JSON.parse(text);
+  raw.floors[0].id = "floor-planning";
+  const r = loadPolicy(JSON.stringify(raw));
+  assert.equal(r.valid, false);
+  assert.ok(r.errors.some((e) => e.includes("floor-planning")));
+});
