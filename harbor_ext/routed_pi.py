@@ -102,7 +102,7 @@ def models_json() -> dict[str, Any]:
                         # are less likely to be refused.
                         "maxTokens": 16384,
                         # Notional price = the paid variant on OpenRouter, 11 Dec 2026. ASSUMPTION.
-                        "cost": {"input": 0.30, "output": 1.20, "cacheRead": 0.30, "cacheWrite": 0.30},
+                        "cost": {"input": 0.30, "output": 1.20, "cacheRead": 0.06, "cacheWrite": 0.30},
                     }
                 ],
             },

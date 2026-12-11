@@ -1,0 +1,19 @@
+{
+  "type": "receipt",
+  "ts": "2026-12-11T21:53:19.589Z",
+  "calls": 30,
+  "switches": 2,
+  "model_mix": {
+    "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": 27,
+    "ollama/qwen3-8b-16k": 3
+  },
+  "cost_usd_at_policy_prices": 0.132416,
+  "cache_hit_rate": 0.757942,
+  "estimated_cost_if_pinned_to_A_usd": 0.138353,
+  "estimate_label": "ESTIMATE: same token counts priced on configuration A's model",
+  "notional_prices": [
+    "ollama/qwen3-8b-16k",
+    "orfree/nvidia/nemotron-3-ultra-550b-a55b:free"
+  ],
+  "routing_off": false
+}

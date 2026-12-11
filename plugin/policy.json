@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "note": "Plain-English version: POLICY.md. Keep both in step. Every rule below has code in plugin/src/policy.ts.",
   "engine": "rules",
   "pinned_model_when_off": 3,
@@ -36,11 +36,11 @@
     "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": {
       "input": 0.3,
       "output": 1.2,
-      "cache_read": 0.3,
+      "cache_read": 0.06,
       "cache_write": 0.3,
-      "cache_lifetime_s": 0,
+      "cache_lifetime_s": 300,
       "notional": true,
-      "source": "NOTIONAL: OpenRouter price of the paid nvidia/nemotron-3-ultra-550b-a55b on 11 Dec 2026 (dev/prices/openrouter-models-20261211.json); the :free variant is billed $0 and reported cached_tokens 0, so no cache discount is assumed. Replaces Claude Sonnet 5.5 (OpenRouter credit exhausted, 12 Dec 2026)."
+      "source": "NOTIONAL: OpenRouter price of the paid nvidia/nemotron-3-ultra-550b-a55b on 11 Dec 2026 (input 0.30, output 1.20, cache read 0.06; dev/prices/openrouter-models-20261211.json); the :free variant is billed $0. Cache: the free variant reported cache reads (8,768 to 21,920 tokens) in runs/tuning/tune-best-2 after gaps up to 65 s; the 300 s lifetime is an ASSUMPTION. Replaces Claude Sonnet 5.5 (OpenRouter credit exhausted, 12 Dec 2026)."
     }
   },
   "cost_ceiling_per_task_usd": 1.5,
