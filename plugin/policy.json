@@ -1,43 +1,133 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "note": "Plain-English version: POLICY.md. Keep both in step. Every rule below has code in plugin/src/policy.ts.",
   "engine": "rules",
   "pinned_model_when_off": 3,
   "tiers": {
-    "1": {"provider": "ollama", "model": "qwen3-8b-16k", "thinking": "off", "label": "local qwen3 8B, thinking off"},
-    "2": {"provider": "ollama", "model": "qwen3-8b-16k", "thinking": "medium", "label": "local qwen3 8B, thinking on"},
-    "3": {"provider": "openrouter", "model": "anthropic/claude-sonnet-5.5", "thinking": "medium", "label": "Claude Sonnet 5.5 via OpenRouter"}
+    "1": {
+      "provider": "ollama",
+      "model": "qwen3-8b-16k",
+      "thinking": "off",
+      "label": "local qwen3 8B, thinking off"
+    },
+    "2": {
+      "provider": "ollama",
+      "model": "qwen3-8b-16k",
+      "thinking": "medium",
+      "label": "local qwen3 8B, thinking on"
+    },
+    "3": {
+      "provider": "orfree",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "thinking": "medium",
+      "label": "Nemotron 3 Ultra 550B (free tier) via OpenRouter"
+    }
   },
   "prices_usd_per_million_tokens": {
-    "ollama/qwen3-8b-16k": {"input": 0.12, "output": 0.24, "cache_read": 0.12, "cache_write": 0.12, "cache_lifetime_s": 0, "notional": true,
-      "source": "NOTIONAL: OpenRouter price of qwen/qwen3-14b on 11 Dec 2026 (dev/prices/openrouter-models-20261211.json); the local model is not billed"},
-    "openrouter/anthropic/claude-sonnet-5.5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.50, "cache_lifetime_s": 300, "notional": false,
-      "source": "OpenRouter /api/v1/models on 11 Dec 2026 (dev/prices/openrouter-models-20261211.json); 5-minute cache lifetime from Prompt caching prices A"}
+    "ollama/qwen3-8b-16k": {
+      "input": 0.12,
+      "output": 0.24,
+      "cache_read": 0.12,
+      "cache_write": 0.12,
+      "cache_lifetime_s": 0,
+      "notional": true,
+      "source": "NOTIONAL: OpenRouter price of qwen/qwen3-14b on 11 Dec 2026 (dev/prices/openrouter-models-20261211.json); the local model is not billed"
+    },
+    "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "input": 0.3,
+      "output": 1.2,
+      "cache_read": 0.3,
+      "cache_write": 0.3,
+      "cache_lifetime_s": 0,
+      "notional": true,
+      "source": "NOTIONAL: OpenRouter price of the paid nvidia/nemotron-3-ultra-550b-a55b on 11 Dec 2026 (dev/prices/openrouter-models-20261211.json); the :free variant is billed $0 and reported cached_tokens 0, so no cache discount is assumed. Replaces Claude Sonnet 5.5 (OpenRouter credit exhausted, 12 Dec 2026)."
+    }
   },
-  "cost_ceiling_per_task_usd": 1.50,
+  "cost_ceiling_per_task_usd": 1.5,
   "latency_target_ms_per_call": 60000,
-  "context_fit": {"id": "context-fit", "when": "the prompt plus expected output would fill more than this share of a tier's context window", "headroom": 0.8,
-    "action": "that tier is not allowed for this call (stops Pi compacting the session just to fit a small model)"},
+  "context_fit": {
+    "id": "context-fit",
+    "when": "the prompt plus expected output would fill more than this share of a tier's context window",
+    "headroom": 0.8,
+    "action": "that tier is not allowed for this call (stops Pi compacting the session just to fit a small model)"
+  },
   "floors": [
-    {"id": "floor-plan", "when": "first request after a user message (planning the task)", "min_tier": 3},
-    {"id": "floor-review", "when": "a review or plan sub-task", "min_tier": 3},
-    {"id": "floor-sensitive-path", "when": "a tool call touched a path under payments/ or auth/", "path_prefixes": ["payments/", "auth/"], "min_tier": 3}
+    {
+      "id": "floor-plan",
+      "when": "first request after a user message (planning the task)",
+      "min_tier": 3
+    },
+    {
+      "id": "floor-review",
+      "when": "a review or plan sub-task",
+      "min_tier": 3
+    },
+    {
+      "id": "floor-sensitive-path",
+      "when": "a tool call touched a path under payments/ or auth/",
+      "path_prefixes": [
+        "payments/",
+        "auth/"
+      ],
+      "min_tier": 3
+    }
   ],
   "step_up": [
-    {"id": "up-failed-commands", "when": "commands failed in a row", "at_least": 2, "to_tier": 3},
-    {"id": "up-failing-tests", "when": "a test run reported failures after an edit", "at_least": 1, "to_tier": 3},
-    {"id": "up-repeated-edits", "when": "the same file edited again without a passing test in between", "at_least": 3, "to_tier": 3},
-    {"id": "up-no-progress", "when": "turns in a row with no edit and no test run", "at_least": 8, "to_tier": 2}
+    {
+      "id": "up-failed-commands",
+      "when": "commands failed in a row",
+      "at_least": 2,
+      "to_tier": 3
+    },
+    {
+      "id": "up-failing-tests",
+      "when": "a test run reported failures after an edit",
+      "at_least": 1,
+      "to_tier": 3
+    },
+    {
+      "id": "up-repeated-edits",
+      "when": "the same file edited again without a passing test in between",
+      "at_least": 3,
+      "to_tier": 3
+    },
+    {
+      "id": "up-no-progress",
+      "when": "turns in a row with no edit and no test run",
+      "at_least": 8,
+      "to_tier": 2
+    }
   ],
   "step_down": [
-    {"id": "down-after-success", "when": "tool calls in a row succeeded and no step-up signal is active", "at_least": 3,
-     "only_if": "the switch pays back within the horizon (see no_switch) or the cache is cold", "to_tier": "engine suggestion"}
+    {
+      "id": "down-after-success",
+      "when": "tool calls in a row succeeded and no step-up signal is active",
+      "at_least": 3,
+      "only_if": "the switch pays back within the horizon (see no_switch) or the cache is cold",
+      "to_tier": "engine suggestion"
+    }
   ],
   "no_switch": [
-    {"id": "stay-min-dwell", "when": "fewer calls than this on the current tier since the last switch", "calls": 3},
-    {"id": "stay-cost", "when": "switching costs more than staying over the next calls", "horizon_calls": 5}
+    {
+      "id": "stay-min-dwell",
+      "when": "fewer calls than this on the current tier since the last switch",
+      "calls": 3
+    },
+    {
+      "id": "stay-cost",
+      "when": "switching costs more than staying over the next calls",
+      "horizon_calls": 5
+    }
   ],
-  "ceiling": {"id": "ceiling-spend", "when": "estimated spend this task reached cost_ceiling_per_task_usd", "action": "no step up above tier 2 unless a floor requires it"},
-  "latency": {"id": "latency-slow-tier", "when": "the median latency of a tier exceeds latency_target_ms_per_call", "action": "do not step down to that tier"},
+  "ceiling": {
+    "id": "ceiling-spend",
+    "when": "estimated spend this task reached cost_ceiling_per_task_usd",
+    "action": "no step up above tier 2 unless a floor requires it"
+  },
+  "latency": {
+    "id": "latency-slow-tier",
+    "when": "the median latency of a tier exceeds latency_target_ms_per_call",
+    "action": "do not step down to that tier"
+  },
   "on_invalid_policy": "pin tier 3 and say so in every trace record"
 }

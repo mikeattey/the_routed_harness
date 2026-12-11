@@ -41,10 +41,10 @@ test("sensitive path is detected from tool-call arguments", () => {
 test("brief's worked example: 60k prefix, read 0.05x, write 1.25x, model at 1/5 price", () => {
   // Express it with our estimator: stay on a warm cache vs switch to a cold model priced 1/5.
   const p = structuredClone(policy);
-  p.prices_usd_per_million_tokens["openrouter/anthropic/claude-sonnet-5.5"] = { ...p.prices_usd_per_million_tokens["openrouter/anthropic/claude-sonnet-5.5"], input: 1, cache_read: 0.05, cache_write: 1.25, output: 0 };
+  p.prices_usd_per_million_tokens["orfree/nvidia/nemotron-3-ultra-550b-a55b:free"] = { ...p.prices_usd_per_million_tokens["orfree/nvidia/nemotron-3-ultra-550b-a55b:free"], input: 1, cache_read: 0.05, cache_write: 1.25, output: 0, cache_lifetime_s: 300 };
   p.prices_usd_per_million_tokens["ollama/qwen3-8b-16k"] = { ...p.prices_usd_per_million_tokens["ollama/qwen3-8b-16k"], input: 0.2, cache_read: 0.01, cache_write: 0.25, output: 0, cache_lifetime_s: 300 };
   const now = 1_000_000;
-  const cache = { lastCallAt: { "openrouter/anthropic/claude-sonnet-5.5": now - 1000 }, lastPromptTokens: { "openrouter/anthropic/claude-sonnet-5.5": 60000 } };
+  const cache = { lastCallAt: { "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": now - 1000 }, lastPromptTokens: { "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": 60000 } };
   const stay = estimateTier(p, 3, 60000, 0, cache, now, 1);
   const sw = estimateTier(p, 1, 60000, 0, cache, now, 1);
   assert.equal(stay.next_call_usd, 0.003);   // 60,000 x 0.05 token-equivalents = 3,000 -> $0.003 at $1/M
@@ -53,9 +53,11 @@ test("brief's worked example: 60k prefix, read 0.05x, write 1.25x, model at 1/5 
 
 test("compaction makes the cache cold", () => {
   const now = 1_000_000;
-  const cache = { lastCallAt: { "openrouter/anthropic/claude-sonnet-5.5": now - 1000 }, lastPromptTokens: { "openrouter/anthropic/claude-sonnet-5.5": 50000 } };
-  assert.equal(estimateTier(policy, 3, 50000, 0, cache, now, 1).warm, true);
-  assert.equal(estimateTier(policy, 3, 50000, 0, cache, now, 1, now - 500).warm, false);
+  const cache = { lastCallAt: { "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": now - 1000 }, lastPromptTokens: { "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": 50000 } };
+  const p = structuredClone(policy);  // a tier-3 model with a 5-minute cache
+  p.prices_usd_per_million_tokens["orfree/nvidia/nemotron-3-ultra-550b-a55b:free"].cache_lifetime_s = 300;
+  assert.equal(estimateTier(p, 3, 50000, 0, cache, now, 1).warm, true);
+  assert.equal(estimateTier(p, 3, 50000, 0, cache, now, 1, now - 500).warm, false);
 });
 
 test("step-up on two failed commands; step-down blocked by dwell", async () => {

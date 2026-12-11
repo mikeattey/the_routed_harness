@@ -1,12 +1,13 @@
 """Harbor agent that runs Pi 1.8.0 in one of three configurations.
 
-  A    : Pi pinned to the premium model (openrouter/anthropic/claude-sonnet-5.5), no plugin.
+  A    : Pi pinned to the premium model (orfree/nvidia/nemotron-3-ultra-550b-a55b:free via
+         OpenRouter; replaced Claude Sonnet 5.5 on 12 Dec 2026 when OpenRouter credit ran out), no plugin.
   B    : Pi pinned to the cheap model (local qwen3:8b via Ollama, thinking off), no plugin.
   best : Pi with the routed-harness plugin loaded, model routed/auto.
 
 Usage (from the repo root):
   harbor run -t swe-rebench/<id> -a harbor_ext.routed_pi:RoutedPi \
-      --ak version=1.8.0 --ak config=best -m routed/auto \
+      --ak version=1.8.0 --ak variant=best -m routed/auto \
       --ae OPENROUTER_API_KEY=... -o runs/heldout --job-name best-<id>
 
 The plugin directory (plugin/) is uploaded into Pi's extensions folder inside
@@ -39,22 +40,22 @@ REMOTE_EXT_DIR = _REMOTE_PI_CONFIG_DIR / "extensions" / "routed-harness"
 
 OLLAMA_BASE_URL = "http://host.docker.internal:11434/v1"
 OLLAMA_MODEL = "qwen3-8b-16k"
-SONNET = ("openrouter", "anthropic/claude-sonnet-5.5")
+NEMOTRON = ("orfree", "nvidia/nemotron-3-ultra-550b-a55b:free")
 
 CONFIG_MODELS = {
-    "A": SONNET,
+    "A": NEMOTRON,
     "B": ("ollama", OLLAMA_MODEL),
     "best": ("routed", "auto"),
 }
 
 
 class RoutedPiOptions(PiOptions):
-    config: Literal["A", "B", "best"] = Field(default="best")
+    variant: Literal["A", "B", "best"] = Field(default="best")
     engine: Literal["rules", "arch_router"] = Field(default="rules")
 
 
 def models_json() -> dict[str, Any]:
-    """Ollama provider for the local tiers. OpenRouter is built into Pi."""
+    """Ollama provider for tiers 1-2; OpenRouter free-tier provider for tier 3 and A."""
     return {
         "providers": {
             "ollama": {
@@ -85,7 +86,26 @@ def models_json() -> dict[str, Any]:
                         "cost": {"input": 0.12, "output": 0.24, "cacheRead": 0.12, "cacheWrite": 0.12},
                     }
                 ],
-            }
+            },
+            "orfree": {
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "api": "openai-completions",
+                "apiKey": "$OPENROUTER_API_KEY",
+                "models": [
+                    {
+                        "id": NEMOTRON[1],
+                        "name": "Nemotron 3 Ultra 550B (free tier)",
+                        "reasoning": True,
+                        "input": ["text"],
+                        "contextWindow": 262144,
+                        # Cap output per call: the free variant allows 65536, and smaller requests
+                        # are less likely to be refused.
+                        "maxTokens": 16384,
+                        # Notional price = the paid variant on OpenRouter, 11 Dec 2026. ASSUMPTION.
+                        "cost": {"input": 0.30, "output": 1.20, "cacheRead": 0.30, "cacheWrite": 0.30},
+                    }
+                ],
+            },
         }
     }
 
@@ -121,7 +141,7 @@ class RoutedPi(Pi):
         environment: BaseEnvironment,
         context: AgentContext,
     ) -> None:
-        config = self.options.config
+        config = self.options.variant
         provider, model_id = CONFIG_MODELS[config]
 
         env: dict[str, str] = {}
