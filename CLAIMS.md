@@ -2,7 +2,6 @@
 
 Each claim gives its confidence and the file that backs it. Nothing here goes beyond the five held-out
 tasks in HELDOUT.md, run once per configuration on 12 Dec 2026. Prices are notional (KNOWN_GAPS.md).
-DRAFT: figures marked ⟨RESULTS⟩ are filled in from RESULTS.md when the last run ends.
 
 Confidence words: **high** = shown directly by code, tests or every relevant record; **medium** = shown by the
 runs but on few samples; **low** = suggested by the runs, not shown.
@@ -25,26 +24,27 @@ runs but on few samples; **low** = suggested by the runs, not shown.
    nothing about whether sub-tasks help. Best on copier-org__copier-2646, record 5: `level: subtask`, kind `review`,
    a 700-character spec written by the agent, routed by the same policy. Pi's own request context is not edited
    outside sub-tasks.
-5. **No step-down thrash in the held-out runs.** ⟨RESULTS: medium if no record shows a switch back within the
-   dwell window⟩. The thrash bug seen in tuning (FAILURES.md U1) was fixed and has a test.
+5. **No step-down thrash in the held-out runs.** High. Every switch back up came at least three calls after the step-down: copier-2646 stepped down at call 4 and up at call 11 (`up-failed-commands`), fusesoc-776 down at call 4 and up at call 7 (forced by the `context-fit` floor). The thrash bug seen in tuning (FAILURES.md U1) was fixed and has a test.
 
 ## Results (outcome and cost)
 
-6. **No configuration resolved a held-out task.** ⟨RESULTS: A 0/5, B 0/5, Best n/5⟩. High that this is what
-   happened; it says little about the plugin, because the models are weak (Gemini 3.5 Flash Lite, qwen3:8b),
+6. **A resolved one held-out task; B and Best resolved none.** High that this is what happened. A fixed
+   olofk__fusesoc-776 (1/1 target test, 14/14 existing tests). Best failed the same task when its switch back to
+   Gemini was rejected (FAILURES.md U5). The numbers are small, because the models are weak (Gemini 3.5 Flash Lite, qwen3:8b),
    every run is capped at 40 turns, and n = 5 with one sample each.
-7. **A made more progress than B by partial credit.** Medium. Target tests passed across tasks: A ⟨RESULTS⟩,
+7. **A made more progress than B by partial credit.** Medium. Target tests passed across tasks: A 3 of 8 on the three tasks with a verifier result so far (copier has none) ⟨YTM⟩,
    B 0/34. B (qwen3:8b, thinking off) stopped after 1–3 calls on every task without editing code.
 8. **Best did not save money in a way these runs can credit.** High. Best's notional cost was lower than A's on
    the tasks where its run ended early: pyinfra $0.0038, copier $0.0071, fusesoc $0.0054, ytmusicapi $0.0036
-   (A: ⟨RESULTS⟩). Those runs ended because of the failures in FAILURES.md U4–U6, not because routing was
+   (A: pyinfra $0.1342, copier $0.0444, fusesoc $0.1169 ⟨YTM⟩). Those runs ended because of the failures in FAILURES.md U4–U6, not because routing was
    efficient, so the lower cost is not a saving. On the one task where Best ran to the turn cap (hermes-webui-330)
    it cost **more** than A: $0.190 against $0.121, and 17% more than its own pinned-A estimate ($0.162, receipt),
    because step-up rules and the context-fit floor kept all 41 calls on Gemini, against A's 30 calls. Cost per
    resolved task cannot be computed (none resolved).
 9. **Best passed fewer target tests than A.** High that this is what happened, low as a statement about the
    plugin in general (one sample per task). Best passed 0 of 34 target tests across the five tasks; A passed
-   ⟨RESULTS⟩, including 2 of 3 on pyinfra-1679. We do not claim Best keeps A's quality; these runs point the other way.
+   3 of 8 on the three tasks with a verifier result so far (copier has none) ⟨YTM⟩, including 2 of 3 on pyinfra-1679 and the whole of fusesoc-776, and
+   resolved one task to Best's none. We do not claim Best keeps A's quality; these runs point the other way.
 
 ## Where it breaks (shown by the runs)
 

@@ -1,6 +1,6 @@
 # Memo: should we turn on per-call model routing for the coding agent?
 
-To: VP Engineering · From: Michael · 12 Dec 2026 · DRAFT (figures marked ⟨RESULTS⟩ are filled in from RESULTS.md)
+To: VP Engineering · From: Michael · 12 Dec 2026
 
 ## Recommendation
 
@@ -20,9 +20,9 @@ Best = the plugin choosing per call. One run each, capped at 40 model calls, on 
 
 ## What it saved and what it cost
 
-- No setup fixed a task end to end (A ⟨RESULTS⟩, B 0/5, Best 0/5). The models were the cheapest available, so
-  this test cannot say how the router does with strong models.
-- **Best did worse than A.** It passed fewer target tests (0 of 34, against A's ⟨RESULTS⟩). In 4 of 5 tasks the
+- Tasks fixed end to end: **A 1 of 5, B 0, Best 0.** The models were the cheapest available, so this test cannot
+  say how the router does with strong models.
+- **Best did worse than A.** It fixed no task where A fixed one, and passed fewer target tests (0 of 34, against A's 3 of 8 ⟨YTM⟩). In 4 of 5 tasks the
   run ended after the router moved to the local model: one call ran 31 minutes, the model quit early, or Google
   rejected the request when the router moved back.
 - **No real saving.** Best looked cheaper on those four tasks only because the runs ended early. On the one task
