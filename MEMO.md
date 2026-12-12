@@ -4,7 +4,7 @@ To: VP Engineering · From: Michael · 12 Dec 2026 · DRAFT (figures marked ⟨R
 
 ## Recommendation
 
-**Do not turn it on for everyone yet.** Run a two-week opt-in pilot after two fixes: a hard latency rule
+**Do not turn it on for everyone yet.** Run a two-week opt-in pilot after two fixes: a latency rule that also works before a model has been measured
 (never route to a model whose recent calls broke the 60-second target) and an output cap on the cheap local
 model. The routing itself works as designed; what these tests could not show is that it keeps answer quality,
 and one cheap-model call cost 31 minutes.

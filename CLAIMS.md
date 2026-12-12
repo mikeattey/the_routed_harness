@@ -41,7 +41,7 @@ runs but on few samples; **low** = suggested by the runs, not shown.
 10. **A step-down to tier 2 can cost far more time than it saves money.** High (observed). On pyinfra-1679 the
     switch was estimated to save about $0.0005 over five calls; the tier-2 call then ran for 31 minutes and
     generated more than 28,600 tokens (FAILURES.md U4, traces/runaway-tier2/). The 60 s latency target is
-    recorded but never enforced.
+    checked only against latency already measured on a tier, so the first step-down to a tier is never blocked.
 11. **The cache estimate is wrong on small prompts.** Medium. Early Best records estimate a warm Gemini cache
     (for example 2,416 cached tokens), but the reported cache read was 0; cache reads appear only on larger
     prompts (about 27K tokens in A on copier). The estimator therefore makes staying look cheaper than it is
