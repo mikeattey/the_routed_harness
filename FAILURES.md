@@ -1,6 +1,6 @@
 # Failures
 
-Every failure of **my plugin** seen in tuning (`runs/tuning/`) and the held-out runs (`runs/heldout/`), matched to the incidents in PREDICTIONS.md (committed at the interim, 9 Dec, and not edited since). Failures caused by a model or a provider, not the plugin, are listed separately at the end. DRAFT: the held-out Best rows are added when those runs finish.
+Every failure of **my plugin** seen in tuning (`runs/tuning/`) and the held-out runs (`runs/heldout/`), matched to the incidents in PREDICTIONS.md (committed at the interim, 9 Dec, and not edited since). Failures caused by a model or a provider, not the plugin, are listed separately at the end. 
 
 ## Scoring against PREDICTIONS.md
 
@@ -8,13 +8,13 @@ An incident counts as **occurred (1)** if a run file or trace shows my plugin ca
 
 | Incident (PREDICTIONS.md) | P | Occurred | Evidence | (P − outcome)² |
 |---|---|---|---|---|
-| I3 prompt-prefix-churn | 0.55 | _pending held-out Best_ | tuning: no. Tier-3 calls kept reading the cache across the whole run (cache_read 8,768 → 21,920, tune-best-2 calls 8–30), and the plugin never edits the request. | |
-| I4 usage-fields-renamed | 0.35 | _pending_ | tuning: no. The plugin reads Pi's normalised `usage.cacheRead`, which carried Ollama's and OpenRouter's cached tokens correctly (local test; tune-best-2). | |
-| I1 fallback-below-floor | 0.15 | _pending_ | tuning: no. The only provider error (HTTP 402, tune-best-1) was on tier 3; there was no fallback below it. | |
-| I2 floor-not-read | 0.08 | _pending_ | tuning: no floor was lost. The same class of bug did occur in the engine, see U2. | |
-| I5 off-switch-dead-letter | 0.12 | _pending_ | tuning: the receipt was written on every run; `/route` was not exercised inside Harbor (print mode). | |
+| I3 prompt-prefix-churn | 0.55 | **0** | Held-out: tier-3 calls kept reading Gemini's cache. Best hermes-webui-330 stayed on Gemini for 41 calls with a 93% cache hit rate (receipt), and record 23 reported 78,783 cached tokens. The plugin never edits Pi's request outside a sub-task. Tuning: same (tune-best-2). | 0.3025 |
+| I4 usage-fields-renamed | 0.35 | **0** | Held-out: every record's `actual.usage` matches Pi's normalised usage for both providers (Gemini cache reads such as 78,783 and 62,307 tokens; Ollama cache reads such as 3,658), and `cost_usd_at_policy_prices` matches Pi's own `pi_reported_cost_usd` (for example $0.005446 against $0.00544553, Best hermes call 4). The estimate gap on small prompts (KNOWN_GAPS) is in the estimator, not in reading usage. | 0.1225 |
+| I1 fallback-below-floor | 0.15 | **0** | Held-out provider errors: Gemini 400 (U5, twice), DNS failures (A fusesoc, earlier runs), none followed by a fallback; the plugin has no fallback path, and Pi retried on the same model or ended the run. | 0.0225 |
+| I2 floor-not-read | 0.08 | **0** | Every held-out Best run loaded policy 1.3.0 as valid (`plugin_loaded`, `policy_valid: true`), and floors fired as written: `floor-plan` on each first call, `context-fit` raising the floor to tier 3 (Best hermes, fusesoc, copier). | 0.0064 |
+| I5 off-switch-dead-letter | 0.12 | **0** | The receipt was written at the end of all 5 held-out Best runs (agent/routed/receipt-*.json). `/route` and `/route off` were not exercised inside Harbor (print mode), so that half is untested, not failed (KNOWN_GAPS). | 0.0144 |
 
-Brier score = mean of the last column, computed when the held-out runs finish.
+**Brier score: 0.094** (mean of 0.3025, 0.1225, 0.0225, 0.0064, 0.0144). No predicted incident occurred. The predictions spent most probability on cache and usage incidents (I3, I4); the failures that did happen (U4–U6 below) came from the step-down rule and cross-model switching, which no prediction named. That is the main miss in my forecasting: I predicted where the plugin touches the request, not where it hands work to a weaker model.
 
 ## Plugin failures that no prediction named
 
