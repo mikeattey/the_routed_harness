@@ -54,22 +54,27 @@ NODE_URL = f"https://nodejs.org/dist/v{NODE_VERSION}/node-v{NODE_VERSION}-linux-
 
 
 # Gemini free tier: 15 requests per minute per model. Pi does not wait out a 429 by default, so
-# A and best get the same two guards: a throttle (about 12 requests per 60 s, all providers)
+# A and best get the same two guards: a throttle (about 12 requests and 200k input tokens per 60 s)
 # and provider-level retries that honour the server's retry delay. B is local and needs neither.
 RATE_LIMIT_PER_MIN = 12  # observed to let one extra request through, so 12 keeps us <= 13 of 15
+RATE_LIMIT_TOKENS_PER_MIN = 200_000  # Gemini free tier allows 250,000 input tokens per minute
 RATE_LIMIT_EXTENSION = """export default function (pi: any) {
-  const limit = %d, windowMs = 60_000;
-  const sent: number[] = [];
-  pi.on("before_provider_request", async () => {
+  const limit = %d, tokenLimit = %d, windowMs = 60_000;
+  const sent: { t: number; tok: number }[] = [];
+  pi.on("before_provider_request", async (event: any) => {
+    // Rough input size: serialized request characters / 3.5 (all prompt tokens count, cached or not).
+    let tok = 0;
+    try { tok = Math.ceil(JSON.stringify(event?.payload ?? "").length / 3.5); } catch { tok = 0; }
     for (;;) {
       const now = Date.now();
-      while (sent.length && now - sent[0] >= windowMs) sent.shift();
-      if (sent.length < limit) { sent.push(now); return undefined; }
-      await new Promise((r) => setTimeout(r, windowMs - (now - sent[0]) + 250));
+      while (sent.length && now - sent[0].t >= windowMs) sent.shift();
+      const used = sent.reduce((n, s) => n + s.tok, 0);
+      if (sent.length === 0 || (sent.length < limit && used + tok <= tokenLimit)) { sent.push({ t: now, tok }); return undefined; }
+      await new Promise((r) => setTimeout(r, windowMs - (now - sent[0].t) + 250));
     }
   });
 }
-""" % RATE_LIMIT_PER_MIN
+""" % (RATE_LIMIT_PER_MIN, RATE_LIMIT_TOKENS_PER_MIN)
 PI_SETTINGS = {"retry": {"provider": {"maxRetries": 4, "maxRetryDelayMs": 70000}}}
 
 
