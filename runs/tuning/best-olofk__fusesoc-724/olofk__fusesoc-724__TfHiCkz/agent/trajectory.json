@@ -1,0 +1,741 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a26aa4-45b1-730b-9bbc-03c30ca653a8",
+  "agent": {
+    "name": "pi",
+    "version": "1.8.0",
+    "model_name": "routed/auto"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T14:24:42.164Z",
+      "source": "user",
+      "message": "Library update fails with git provider and fixed sync-version\nI've noticed a problem when using fixed library versions in conjunction with libraries, that should be updated. This can reproduced with the current `master` (commit `b604f53d`):\n\n* create a temporary virtual environment and install the latest fusesoc\n    ```bash\n    mkdir tmp && cd tmp\n    python -m venv .venv\n    . .venv/bin/activate\n    pip install --force-reinstall git+https://github.com/olofk/fusesoc.git\n    ```\n* reproduce the issue\n    ```bash\n    $ fusesoc library add https://github.com/fusesoc/fusesoc-generators --sync-version v0.1.3\n    INFO: Cloning library into fusesoc_libraries/fusesoc-generators\n    <snip>\n    INFO: Checkout out fusesoc-generators at version v0.1.3\n    $ fusesoc library update\n    INFO: fusesoc-generators : Updating...\n    INFO: Checkout out fusesoc-generators at version v0.1.3\n    You are not currently on a branch.\n    Please specify which branch you want to merge with.\n    See git-pull(1) for details.\n\n        git pull <remote> <branch>\n\n    ERROR: fusesoc-generators : Failed to update library: \"git -C fusesoc_libraries/fusesoc-generators pull\" exited with an error code. See stderr for details.\n    ```\n\nI think this can be solved rather easily, by replacing `git pull` with `git fetch` when a sync-version is requested. I might open a PR for this soon.",
+      "extra": {
+        "pi_event_id": "6fb46375",
+        "pi_parent_id": "e634e685"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T14:24:43.545Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1801648523590999857",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": null,
+            "command": "git status"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1801648523590999857",
+            "content": "fatal: not a git repository (or any of the parent directories): .git\n\n\nCommand exited with code 128",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1954,
+        "completion_tokens": 50,
+        "cached_tokens": 0,
+        "cost_usd": 0.0007111999999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 31,
+          "pi_total_tokens": 2004
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "45cc7f65",
+        "pi_parent_id": "41e275b0",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Llkda8yVAqTNvdIPxtnuyAE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T14:24:45.971Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_8368185233920590309",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": null,
+            "command": "pwd && ls -la"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_8368185233920590309",
+            "content": "/\ntotal 84\ndrwxr-xr-x   1 root root 4096 Dec 12 14:24 .\ndrwxr-xr-x   1 root root 4096 Dec 12 14:24 ..\n-rwxr-xr-x   1 root root    0 Dec 12 14:17 .dockerenv\n-rw-r--r--   1 root root  247 Jan  1  1970 .env\nlrwxrwxrwx   1 root root    7 Aug 12  2024 bin -> usr/bin\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 boot\ndrwxr-xr-x   5 root root  340 Dec 12 14:17 dev\ndrwxr-xr-x   1 root root 4096 Dec 12 14:17 etc\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 home\ndrwxr-xr-x   2 root root 4096 Dec 12 14:17 installed-agent\n-rw-rw-rw-   1 root root 1369 Jan  1  1970 issue.md\nlrwxrwxrwx   1 root root    7 Aug 12  2024 lib -> usr/lib\nlrwxrwxrwx   1 root root    9 Aug 12  2024 lib64 -> usr/lib64\ndrwxr-xr-x   1 root root 4096 Dec 12 14:17 logs\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 media\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 mnt\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 opt\ndr-xr-xr-x 220 root root    0 Dec 12 14:17 proc\ndrwx------   1 root root 4096 Dec 12 14:23 root\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 run\nlrwxrwxrwx   1 root root    8 Aug 12  2024 sbin -> usr/sbin\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 srv\ndr-xr-xr-x  11 root root    0 Dec 12 14:17 sys\ndrwxr-xr-x   9 root root 4096 Jan  1  1970 testbed\ndrwxrwxrwt   1 root root 4096 Dec 12 14:24 tmp\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 usr\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 var",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2040,
+        "completion_tokens": 49,
+        "cached_tokens": 0,
+        "cost_usd": 0.0007345,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 27,
+          "pi_total_tokens": 2089
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "619a5db5",
+        "pi_parent_id": "fdef3b1d",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Llkda6mQOfD8vdIPgen94AM",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T14:24:46.980Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_12546489813984091286",
+          "function_name": "bash",
+          "arguments": {
+            "command": "python3 -c \"import fusesoc; print(fusesoc.__file__)\"",
+            "timeout": null
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_12546489813984091286",
+            "content": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'fusesoc'\n\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2818,
+        "completion_tokens": 80,
+        "cached_tokens": 0,
+        "cost_usd": 0.0010454,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 45,
+          "pi_total_tokens": 2898
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "086843da",
+        "pi_parent_id": "8c725974",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "MVkda7_9GLOc3boP1vfl6Qs",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T14:24:47.889Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1010511495821815036",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": null,
+            "command": "ls -la testbed"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1010511495821815036",
+            "content": "total 104\ndrwxr-xr-x 9 root root  4096 Jan  1  1970 .\ndrwxr-xr-x 1 root root  4096 Dec 12 14:24 ..\n-rw-r--r-- 1 root root   421 Jan  1  1970 .editorconfig\n-rw-r--r-- 1 root root    30 Jan  1  1970 .flake8\ndrwxr-xr-x 8 root root  4096 Feb 13  2026 .git\n-rw-r--r-- 1 root root    85 Jan  1  1970 .git-blame-ignore-revs\ndrwxr-xr-x 3 root root  4096 Jan  1  1970 .github\n-rw-r--r-- 1 root root   227 Jan  1  1970 .gitignore\n-rw-r--r-- 1 root root  1243 Jan  1  1970 .pre-commit-config.yaml\n-rw-r--r-- 1 root root   554 Jan  1  1970 .readthedocs.yml\n-rw-r--r-- 1 root root  1315 Jan  1  1970 LICENSE\n-rw-r--r-- 1 root root 19931 Jan  1  1970 NEWS\n-rw-r--r-- 1 root root  5357 Jan  1  1970 README.md\n-rw-r--r-- 1 root root   259 Jan  1  1970 dev-requirements.txt\ndrwxr-xr-x 3 root root  4096 Jan  1  1970 doc\ndrwxr-xr-x 2 root root  4096 Jan  1  1970 extras\ndrwxr-xr-x 6 root root  4096 Jan  1  1970 fusesoc\ndrwxr-xr-x 2 root root  4096 Feb 13  2026 fusesoc.egg-info\n-rw-r--r-- 1 root root  1456 Jan  1  1970 pyproject.toml\ndrwxr-xr-x 7 root root  4096 Jan  1  1970 tests\n-rw-r--r-- 1 root root  2930 Jan  1  1970 tox.ini",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2950,
+        "completion_tokens": 35,
+        "cached_tokens": 0,
+        "cost_usd": 0.0009725,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 13,
+          "pi_total_tokens": 2985
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0b24de60",
+        "pi_parent_id": "a4ba6c53",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Mlkda6vIHIyjvdIPzZX6kAM",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T14:24:48.684Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_15028192750946146982",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": null,
+            "command": "cd testbed && git status && git log -n 5"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_15028192750946146982",
+            "content": "Not currently on any branch.\nnothing to commit, working tree clean\ncommit ea427d4d1c4ff2ce7768b1e97956aaad09a7f9f0\nAuthor: Olof Kindgren <olof.kindgren@gmail.com>\nDate:   Wed Feb 19 14:43:15 2025 +0100\n\n    Fix crash when listing listing generators without description\n\ncommit ea493f5602ae0aa78280db551aaa50da2c68f28f\nAuthor: Ivan <ivanmvig@gmail.com>\nDate:   Thu Feb 13 17:53:42 2025 -0300\n\n    Fix real path vs symlink inconsistence\n    \n    When calling abspath on a filename, the function returns its canonical\n    (real) path. In our tests, this value is compared against a symlink,\n    which causes errors.\n\ncommit 4a799ad2f7ed5ed784e7490f823f4910ed3910e8\nAuthor: Ivan <ivanmvig@gmail.com>\nDate:   Thu Jan 23 12:02:23 2025 -0300\n\n    Fixed erroneous path resolution\n    \n    Fixed wrong path resolution when fusesoc.conf file is in current dir,\n    also improved path resolution to avoid erros when comparing paths\n\ncommit 03d1943d1701a4d0790de98b9f57e8cfa057a947\nAuthor: Julian Frimmel <julian@fri-me.de>\nDate:   Fri Jan 17 22:35:32 2025 +0100\n\n    Don't leave back stray library after tests\n    \n    The new test `test_library_update_with_initialize` introduced in #720\n    did use the `fusesoc_libraries`-directory in the repository root and, in\n    contrast to other tests in that module, did not delete it afterwards.\n    This causes a leftover library in the repository root after running the\n    testsuite. This is unpleasant and a bug in the test.\n    \n    This commit fixes it by cloning into the temporary directory, which was\n    already created for just this use-case.\n\ncommit 3e909dc2b87fce2df6fcfdd3aafd2f772c6adbf5\nAuthor: Julian Frimmel <julian@fri-me.de>\nDate:   Fri Jan 17 22:10:24 2025 +0100\n\n    Fix `tarfile`-warnings due to PEP 706\n    \n    This commit addresses some warnings issued by Python 3.12+ with regards\n    to the behavior of `tarfile.extractall()`. Currently that method gets\n    called in two places: the URL and GitHub provider. Both essentially\n    trust the archive to not be malicious at the moment: tarfiles can be\n    crafted to overwrite other parts of the system and have strange links or\n    even device files...\n    \n    [PEP 706] tries to fix this potential security vulnerability in a large\n    amount of code written today by restricting changing the behavior of the\n    aforementioned method in Python 3.14. At the moment, a warning is issued\n    to apply a suitable filter parameter. This commit uses such a filter, if\n    the python version running the code supports it.\n    The implementation is based on conda/conda-package-streaming#96, which\n    is a pull request fixing the same thing. The solution of adding the new\n    filter argument only if supported is elegant and backwards-compatible.\n    \n    The `data`-filter was chosen, since the archives this project deals with\n    are typically exactly that: an archive of plain old directories with\n    regular files in them.\n    \n    Applying this commit reduces the number of warnings reported by the test\n    suite from five down to zero. The previous output was:\n    ```log\n    =================================================== warnings summary ===================================================\n    tests/test_coremanager.py::test_export\n    tests/test_coremanager.py::test_export\n    tests/test_coremanager.py::test_export\n    tests/test_provider.py::test_github_provider\n      /home/jfrimmel/git/fusesoc/.tox/py3/lib/python3.13/site-packages/fusesoc/provider/github.py:44: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n        t.extractall(cache_root)\n    \n    tests/test_provider.py::test_url_provider\n      /home/jfrimmel/git/fusesoc/.tox/py3/lib/python3.13/site-packages/fusesoc/provider/url.py:47: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n        t.extractall(local_dir)\n    \n    -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n    ```\n    \n    It's a bit unfortunate, that the same change needed to be performed in\n    two places, but I wanted to keep the diff as minimal as possible and did\n    not want to introduce a new module or similar.\n    \n    [PEP 706]: https://peps.python.org/pep-0706/",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 3579,
+        "completion_tokens": 53,
+        "cached_tokens": 0,
+        "cost_usd": 0.0012062,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 23,
+          "pi_total_tokens": 3632
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "4e5a7a86",
+        "pi_parent_id": "78c1e369",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "M1kda9GqD5y1vdIP5cX3yAY",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-12T14:24:49.839Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_4325691850439864657",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find testbed/fusesoc -name \"*.py\"",
+            "timeout": null
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_4325691850439864657",
+            "content": "testbed/fusesoc/librarymanager.py\ntestbed/fusesoc/provider/local.py\ntestbed/fusesoc/provider/git.py\ntestbed/fusesoc/provider/provider.py\ntestbed/fusesoc/provider/svn.py\ntestbed/fusesoc/provider/url.py\ntestbed/fusesoc/provider/github.py\ntestbed/fusesoc/provider/opencores.py\ntestbed/fusesoc/vlnv.py\ntestbed/fusesoc/capi2/json_schema.py\ntestbed/fusesoc/capi2/coredata.py\ntestbed/fusesoc/capi2/core.py\ntestbed/fusesoc/capi2/coreparser.py\ntestbed/fusesoc/capi2/generator.py\ntestbed/fusesoc/capi2/exprs.py\ntestbed/fusesoc/capi2/inheritance.py\ntestbed/fusesoc/filters/custom.py\ntestbed/fusesoc/filters/splitlib.py\ntestbed/fusesoc/filters/autotype.py\ntestbed/fusesoc/filters/dot.py\ntestbed/fusesoc/coremanager.py\ntestbed/fusesoc/version.py\ntestbed/fusesoc/core.py\ntestbed/fusesoc/main.py\ntestbed/fusesoc/parser/coreparser.py\ntestbed/fusesoc/edalizer.py\ntestbed/fusesoc/fusesoc.py\ntestbed/fusesoc/config.py\ntestbed/fusesoc/utils.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 4983,
+        "completion_tokens": 64,
+        "cached_tokens": 0,
+        "cost_usd": 0.0016549,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 35,
+          "pi_total_tokens": 5047
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "f3d0c1b7",
+        "pi_parent_id": "aee94056",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "NFkda-WpDuraxs0PrbWv4AE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-12T14:24:50.580Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_481280831600064257",
+          "function_name": "read",
+          "arguments": {
+            "limit": 500,
+            "path": "testbed/fusesoc/provider/git.py",
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_481280831600064257",
+            "content": "# Copyright FuseSoC contributors\n# Licensed under the 2-Clause BSD License, see LICENSE for details.\n# SPDX-License-Identifier: BSD-2-Clause\n\nimport logging\nimport os.path\nimport shutil\nimport subprocess\n\nfrom fusesoc.provider.provider import Provider\nfrom fusesoc.utils import Launcher\n\nlogger = logging.getLogger(__name__)\n\n\nclass Git(Provider):\n    @staticmethod\n    def _checkout_library_version(library):\n        git_args = [\"-C\", library.location, \"checkout\", \"-q\", library.sync_version]\n\n        if library.sync_version:\n            logger.info(\n                \"Checkout out {} at version {}\".format(\n                    library.name, library.sync_version\n                )\n            )\n            Launcher(\"git\", git_args).run()\n\n    @staticmethod\n    def init_library(library):\n        logger.info(f\"Cloning library into {library.location}\")\n        git_args = [\"clone\", library.sync_uri, library.location]\n        try:\n            Launcher(\"git\", git_args).run()\n            Git._checkout_library_version(library)\n        except subprocess.CalledProcessError as e:\n            raise RuntimeError(str(e))\n\n    @staticmethod\n    def update_library(library):\n        git_args = [\"-C\", library.location, \"pull\"]\n        try:\n            Git._checkout_library_version(library)\n            Launcher(\"git\", git_args).run()\n        except subprocess.CalledProcessError as e:\n            raise RuntimeError(str(e))\n\n    def _checkout(self, local_dir):\n        version = self.config.get(\"version\", None)\n\n        # TODO : Sanitize URL\n        repo = self.config.get(\"repo\")\n        logger.info(\"Checking out \" + repo + \" to \" + local_dir)\n        try:\n            args = [\n                \"clone\",\n                \"-q\",\n                \"--depth\",\n                \"1\",\n                \"--no-single-branch\",\n                repo,\n                local_dir,\n            ]\n            Launcher(\"git\", args).run()\n        except RuntimeError as e:\n            try:\n                args = [\"clone\", \"-q\", \"--no-single-branch\", repo, local_dir]\n                Launcher(\"git\", args).run()\n            except:\n                raise e\n        if version:\n            args = [\"-C\", local_dir, \"checkout\", \"-q\", version]\n            Launcher(\"git\", args).run()",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5438,
+        "completion_tokens": 71,
+        "cached_tokens": 2005,
+        "cost_usd": 0.0012675499999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 36,
+          "pi_total_tokens": 5509
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "848b799e",
+        "pi_parent_id": "d7abec1c",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "NVkda9DGB6H9vdIPvIbZ8As",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-12T14:24:51.567Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_14353111315709727158",
+          "function_name": "read",
+          "arguments": {
+            "limit": 500,
+            "path": "testbed/fusesoc/librarymanager.py",
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_14353111315709727158",
+            "content": "# Copyright FuseSoC contributors\n# Licensed under the 2-Clause BSD License, see LICENSE for details.\n# SPDX-License-Identifier: BSD-2-Clause\n\nimport logging\nimport os\n\nfrom fusesoc.provider.provider import get_provider\n\nlogger = logging.getLogger(__name__)\n\n\nclass Library:\n    def __init__(\n        self,\n        name,\n        location,\n        sync_type=None,\n        sync_uri=None,\n        sync_version=None,\n        auto_sync=True,\n    ):\n        if sync_type and not sync_type in [\"local\", \"git\"]:\n            raise ValueError(\n                \"Library {} ({}) Invalid sync-type '{}'\".format(\n                    name, location, sync_type\n                )\n            )\n\n        if sync_type in [\"git\"]:\n            if not sync_uri:\n                raise ValueError(\n                    \"Library {} ({}) sync-uri must be set when using sync_type 'git'\".format(\n                        name, location\n                    )\n                )\n\n        self.name = name\n        self.location = location\n        self.sync_type = sync_type or \"local\"\n        self.sync_uri = sync_uri\n        self.sync_version = sync_version\n        self.auto_sync = auto_sync\n\n    def update(self, force=False):\n        def l(s):\n            return self.name + \" : \" + s\n\n        if self.sync_type == \"local\":\n            logger.info(l(\"sync-type is local. Ignoring update\"))\n            return\n\n        if not (self.auto_sync or force):\n            logger.info(l(\"auto-sync disabled. Ignoring update\"))\n            return\n\n        provider = get_provider(self.sync_type)\n\n        if not os.path.exists(self.location):\n            logger.info(l(f\"{self.location} does not exist. Trying a checkout\"))\n            try:\n                provider.init_library(self)\n            except RuntimeError as e:\n                # Keep old behavior of logging a warning if there is a library\n                # in `fusesoc.conf`, but the directory does not exist for some\n                # reason and it could not be initialized.\n                logger.warning(l(f\"{self.location} does not exist. Ignoring update\"))\n            return\n\n        try:\n            logger.info(l(\"Updating...\"))\n            provider.update_library(self)\n        except RuntimeError as e:\n            logger.error(l(\"Failed to update library: \" + str(e)))\n\n\nclass LibraryManager:\n    def __init__(self, library_root):\n        self._libraries = []\n        self.library_root = library_root\n\n    def add_library(self, library):\n        self._libraries.append(library)\n\n    def get_library(self, value, key=\"name\"):\n        for library in self._libraries:\n            if getattr(library, key) == value:\n                return library\n\n    def get_libraries(self):\n        return self._libraries\n\n    def update(self, library_names):\n        libraries = []\n        for name in library_names:\n            library = self.get_library(name)\n            if library:\n                libraries.append(library)\n            else:\n                logger.warning(f\"Could not find library {name}\")\n\n        if library_names:\n            force = True\n        else:\n            libraries = self._libraries\n            force = False\n\n        for library in libraries:\n            library.update(force)",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 6090,
+        "completion_tokens": 74,
+        "cached_tokens": 4012,
+        "cost_usd": 0.0009287599999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 40,
+          "pi_total_tokens": 6164
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "953fe926",
+        "pi_parent_id": "b7c77b83",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "NVkda93LOdKkkdUPioqX6Ao",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-12T14:24:52.357Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_10170327511045683983",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": null,
+            "command": "find testbed/tests -name \"*.py\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_10170327511045683983",
+            "content": "testbed/tests/test_capi2.py\ntestbed/tests/test_vlnv.py\ntestbed/tests/test_config.py\ntestbed/tests/test_provider.py\ntestbed/tests/test_edalizer.py\ntestbed/tests/test_coremanager.py\ntestbed/tests/capi2_cores/deptree/generated_child_a.py\ntestbed/tests/capi2_cores/misc/generate/testgen.py\ntestbed/tests/test_libraries.py\ntestbed/tests/test_ignored_dirs.py\ntestbed/tests/test_common.py\ntestbed/tests/test_exprs.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 6976,
+        "completion_tokens": 46,
+        "cached_tokens": 4017,
+        "cost_usd": 0.00112321,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 19,
+          "pi_total_tokens": 7022
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "7b8909ce",
+        "pi_parent_id": "665ea598",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Nlkda5-cNvKKkdUP_Z3IuAs",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-12-12T14:24:53.318Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3825099132647656581",
+          "function_name": "read",
+          "arguments": {
+            "offset": 1,
+            "path": "testbed/tests/test_libraries.py",
+            "limit": 500
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3825099132647656581",
+            "content": "# Copyright FuseSoC contributors\n# Licensed under the 2-Clause BSD License, see LICENSE for details.\n# SPDX-License-Identifier: BSD-2-Clause\n\nimport logging\nimport os.path\nimport shutil\nimport subprocess\nimport tempfile\nfrom argparse import Namespace\n\nfrom test_common import cache_root, cores_root, library_root\n\nfrom fusesoc.config import Config\nfrom fusesoc.fusesoc import Fusesoc\nfrom fusesoc.librarymanager import Library\n\nbuild_root = \"test_build_root\"\n\nEXAMPLE_CONFIG = \"\"\"\n[main]\nbuild_root = {build_root}\ncache_root = {cache_root}\nlibrary_root = {library_root}\n\n[library.test_lib]\nlocation = {cores_root}\nauto-sync = {auto_sync}\nsync-uri = {sync_uri}\nsync-type = {sync_type}\n\"\"\"\n\nsync_uri = \"https://github.com/fusesoc/fusesoc-cores\"\n\n\ndef test_library_location():\n\n    with tempfile.NamedTemporaryFile(mode=\"w+\") as tcf:\n        tcf.write(\n            EXAMPLE_CONFIG.format(\n                build_root=build_root,\n                cache_root=cache_root,\n                cores_root=cores_root,\n                library_root=library_root,\n                auto_sync=\"false\",\n                sync_uri=sync_uri,\n                sync_type=\"git\",\n            )\n        )\n        tcf.flush()\n\n        conf = Config(tcf.name)\n\n    fs = Fusesoc(conf)\n\n    fs.get_core(\"mor1kx-generic\")\n    fs.get_core(\"atlys\")\n\n\ndef test_library_add(caplog):\n    import tempfile\n\n    from fusesoc.coremanager import CoreManager\n    from fusesoc.librarymanager import LibraryManager\n    from fusesoc.main import add_library\n\n    with tempfile.TemporaryDirectory() as td:\n        clone_target = os.path.join(td, \"clone-target\")\n        library_root = os.path.join(td, \"library-root\")\n        conf_path = os.path.join(td, \"fusesoc.conf\")\n\n        conf = Config(conf_path)\n        conf.library_root = library_root\n        cm = CoreManager(conf)\n\n        args = Namespace()\n        args.name = \"fusesoc-cores\"\n        args.location = clone_target\n        args.config = conf_path\n        args.no_auto_sync = False\n        vars(args)[\"sync-uri\"] = sync_uri\n\n        add_library(cm, args)\n\n        expected = \"\"\"[library.fusesoc-cores]\nlocation = {}\nsync-uri = https://github.com/fusesoc/fusesoc-cores\nsync-type = git\nauto-sync = true\"\"\".format(\n            os.path.abspath(clone_target)\n        )\n\n        with open(conf_path) as tcf:\n            result = tcf.read().strip()\n\n    assert expected == result\n\n    with tempfile.NamedTemporaryFile(mode=\"w+\") as tcf:\n        args.config = tcf.name\n        args.location = None\n        vars(args)[\"sync-type\"] = \"git\"\n\n        expected = \"\"\"[library.fusesoc-cores]\nlocation = fusesoc_libraries/fusesoc-cores\nsync-uri = https://github.com/fusesoc/fusesoc-cores\nsync-type = git\nauto-sync = true\"\"\"\n\n        add_library(cm, args)\n\n        tcf.seek(0)\n        result = tcf.read().strip()\n\n    assert expected == result\n    shutil.rmtree(\"fusesoc_libraries\")\n\n    with tempfile.NamedTemporaryFile() as tcf:\n        args.config = tcf.name\n        vars(args)[\"sync-type\"] = \"local\"\n        vars(args)[\"sync-uri\"] = \"tests/capi2_cores\"\n        args.location = None\n\n        with caplog.at_level(logging.INFO):\n            add_library(cm, args)\n\n    assert (\n        \"Interpreting sync-uri 'tests/capi2_cores' as location for local provider.\"\n        in caplog.text\n    )\n\n    tcf = tempfile.NamedTemporaryFile(mode=\"w+\")\n    args.config = tcf.name\n\n    vars(args)[\"sync-type\"] = \"git\"\n    vars(args)[\"sync-uri\"] = sync_uri\n    vars(args)[\"sync-version\"] = \"capi2\"\n    args.location = None\n\n    expected = \"\"\"[library.fusesoc-cores]\nlocation = fusesoc_libraries/fusesoc-cores\nsync-uri = https://github.com/fusesoc/fusesoc-cores\nsync-version = capi2\nsync-type = git\nauto-sync = true\"\"\".format(\n        cm._lm.library_root\n    )\n\n    add_library(cm, args)\n\n    tcf.seek(0)\n    result = tcf.read().strip()\n\n    assert expected == result\n    shutil.rmtree(\"fusesoc_libraries\")\n    tcf.close()\n\n\ndef test_library_update(caplog):\n\n    clone_target = tempfile.mkdtemp()\n\n    subprocess.call([\"git\", \"clone\", sync_uri, clone_target])\n\n    with tempfile.NamedTemporaryFile(mode=\"w+\") as tcf:\n        tcf.write(\n            EXAMPLE_CONFIG.format(\n                build_root=build_root,\n                cache_root=cache_root,\n                cores_root=clone_target,\n                library_root=library_root,\n                auto_sync=\"false\",\n                sync_uri=sync_uri,\n                sync_type=\"git\",\n            )\n        )\n        tcf.flush()\n\n        conf = Config(tcf.name)\n\n    args = Namespace()\n\n    Fusesoc.init_logging(False, False)\n    fs = Fusesoc(conf)\n\n    with caplog.at_level(logging.INFO):\n        fs.update_libraries([])\n\n    assert \"test_lib : auto-sync disabled. Ignoring update\" in caplog.text\n\n    caplog.clear()\n\n    with caplog.at_level(logging.INFO):\n        fs.update_libraries([\"test_lib\"])\n\n    assert \"test_lib : Updating...\" in caplog.text\n\n    caplog.clear()\n\n    _library = fs.get_library(\"test_lib\")\n    _library.auto_sync = True\n\n    with caplog.at_level(logging.INFO):\n        fs.update_libraries([])\n\n    assert \"test_lib : Updating...\" in caplog.text\n\n    caplog.clear()\n\n    tcf.close()\n\n    _library.sync_type = \"local\"\n\n    with caplog.at_level(logging.INFO):\n        fs.update_libraries([])\n\n    assert \"test_lib : sync-type is local. Ignoring update\" in caplog.text\n\n\ndef test_library_update_with_initialize(caplog):\n    with tempfile.TemporaryDirectory() as library:\n\n        with tempfile.NamedTemporaryFile(mode=\"w+\") as tcf:\n            tcf.write(\n                f\"\"\"[main]\nlibrary_root = {library}\n\n[library.vlog_tb_utils]\nlocation = {library}/vlog_tb_utils\nsync-uri = https://github.com/fusesoc/vlog_tb_utils\nsync-type = git\nauto-sync = true\n\n\"\"\"\n            )\n            tcf.flush()\n\n            conf = Config(tcf.name)\n\n        args = Namespace()\n\n        Fusesoc.init_logging(False, False)\n        fs = Fusesoc(conf)\n\n        with caplog.at_level(logging.INFO):\n            fs.update_libraries([])\n\n        assert \"vlog_tb_utils does not exist. Trying a checkout\" in caplog.text\n        assert f\"Cloning library into {library}/vlog_tb_utils\" in caplog.text\n        assert \"Updating...\" in caplog.text",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 7191,
+        "completion_tokens": 62,
+        "cached_tokens": 4014,
+        "cost_usd": 0.0012285199999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 29,
+          "pi_total_tokens": 7253
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "5edfc715",
+        "pi_parent_id": "e4e25de1",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "N1kda5SFMdeIkdUP9O_E4Ao",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 12,
+      "timestamp": "2026-12-12T14:24:54.025Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_4212034103347511935",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd testbed && pytest",
+            "timeout": null
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_4212034103347511935",
+            "content": "/bin/bash: line 1: pytest: command not found\n\n\nCommand exited with code 127",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 9158,
+        "completion_tokens": 37,
+        "cached_tokens": 6041,
+        "cost_usd": 0.0012088299999999997,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 15,
+          "pi_total_tokens": 9195
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "b9b36ce3",
+        "pi_parent_id": "3425903e",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "OFkda-j3J4rOvdIPqL--oQQ",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 13,
+      "timestamp": "2026-12-12T14:24:55.102Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_38087977477925367",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": null,
+            "command": "python3 -m pytest"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_38087977477925367",
+            "content": "/opt/conda/bin/python3: No module named pytest\n\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 9229,
+        "completion_tokens": 38,
+        "cached_tokens": 6035,
+        "cost_usd": 0.00123425,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 16,
+          "pi_total_tokens": 9267
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "1d26ab82",
+        "pi_parent_id": "e8c6fd01",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "OVkda5HLF4TZxs0P6Jyy6QI",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 14,
+      "timestamp": "2026-12-12T14:24:56.240Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_11441175915842525664",
+          "function_name": "bash",
+          "arguments": {
+            "command": "which python && which pip && pip install pytest",
+            "timeout": null
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_11441175915842525664",
+            "content": "/opt/conda/bin/python\n/opt/conda/bin/pip\nCollecting pytest\n  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)\nCollecting iniconfig>=2 (from pytest)\n  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)\nRequirement already satisfied: packaging>=24 in /opt/conda/lib/python3.12/site-packages (from pytest) (24.1)\nCollecting pluggy<2,>=1.6 (from pytest)\n  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)\nCollecting pygments>=2.15 (from pytest)\n  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)\nDownloading pytest-9.2.0-py3-none-any.whl (411 kB)\nDownloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)\nDownloading pluggy-1.7.0-py3-none-any.whl (27 kB)\nDownloading pygments-2.21.0-py3-none-any.whl (1.3 MB)\n   \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 1.3/1.3 MB 416.2 kB/s eta 0:00:00\nInstalling collected packages: pygments, pluggy, iniconfig, pytest\n  Attempting uninstall: pluggy\n    Found existing installation: pluggy 1.0.0\n    Uninstalling pluggy-1.0.0:\n      Successfully uninstalled pluggy-1.0.0\nSuccessfully installed iniconfig-2.3.1 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 9299,
+        "completion_tokens": 48,
+        "cached_tokens": 6029,
+        "cost_usd": 0.00128187,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 22,
+          "pi_total_tokens": 9347
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "6f761b5b",
+        "pi_parent_id": "99107fae",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Olkda5StJJvfvdIP_NzgkQM",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 15,
+      "timestamp": "2026-12-12T14:25:28.163Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_2356338564800895059",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd testbed && pip install -e .",
+            "timeout": null
+          }
+        }
+      ],
+      "observation": {
+        "results": []
+      },
+      "metrics": {
+        "prompt_tokens": 9887,
+        "completion_tokens": 48,
+        "cached_tokens": 6030,
+        "cost_usd": 0.0014579999999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 22,
+          "pi_total_tokens": 9935
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "62038977",
+        "pi_parent_id": "fe9e5d2b",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Wlkda-OeKtKkkdUPioqX6Ao",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 81592,
+    "total_completion_tokens": 755,
+    "total_cached_tokens": 38183,
+    "total_cost_usd": 0.01605569,
+    "total_steps": 15,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 373,
+      "pi_total_tokens": 82347
+    }
+  }
+}
