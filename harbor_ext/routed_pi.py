@@ -48,6 +48,11 @@ CONFIG_MODELS = {
 }
 
 
+NODE_VERSION = "22.24.0"  # the version nvm installed for the B runs
+NODE_TGZ = REPO_ROOT / "dev" / "cache" / f"node-v{NODE_VERSION}-linux-x64.tar.gz"  # git-ignored
+NODE_URL = f"https://nodejs.org/dist/v{NODE_VERSION}/node-v{NODE_VERSION}-linux-x64.tar.gz"
+
+
 class RoutedPiOptions(PiOptions):
     variant: Literal["A", "B", "best"] = Field(default="best")
     engine: Literal["rules", "arch_router"] = Field(default="rules")
@@ -61,6 +66,38 @@ class RoutedPi(Pi):
     def check_model_credentials(cls, connection, *, kwargs, env, explicit_env=None):
         # Credentials are checked in run(); the -m value is only a label here.
         return None
+
+    async def install(self, environment: BaseEnvironment) -> None:
+        """Install Node and Pi without nvm or GitHub.
+
+        Harbor's Pi adapter installs Node through nvm (a git clone from GitHub) in every fresh task
+        container; under x86 emulation on a flaky connection that clone stalled or failed
+        (runs/heldout-netfail/). Here Node is downloaded once to the host and uploaded, and only
+        Pi itself comes from npm. A shim at ~/.nvm/nvm.sh puts Node on PATH, so the adapter's
+        '. ~/.nvm/nvm.sh; pi ...' commands work unchanged.
+        """
+        if not NODE_TGZ.exists():
+            import urllib.request
+            NODE_TGZ.parent.mkdir(parents=True, exist_ok=True)
+            tmp = NODE_TGZ.with_suffix(".part")
+            urllib.request.urlretrieve(NODE_URL, tmp)
+            tmp.rename(NODE_TGZ)
+        await environment.upload_file(NODE_TGZ, "/tmp/node.tar.gz")
+        await self.exec_as_root(
+            environment,
+            command="set -e; mkdir -p /opt/node && tar -xzf /tmp/node.tar.gz --strip-components=1 -C /opt/node && rm -f /tmp/node.tar.gz",
+        )
+        if environment.default_user is not None:
+            await self.exec_as_root(environment, command=f"chown -R {shlex.quote(str(environment.default_user))} /opt/node")
+        version = self._version or "1.8.0"
+        await self.exec_as_agent(
+            environment,
+            command=(
+                "set -e; mkdir -p ~/.nvm && echo 'export PATH=/opt/node/bin:$PATH' > ~/.nvm/nvm.sh && . ~/.nvm/nvm.sh && "
+                f"for i in 1 2 3; do npm install -g --ignore-scripts {self._package_name()}@{version} && break; "
+                'echo "npm install failed (attempt $i)" >&2; sleep 5; done; pi --version'
+            ),
+        )
 
     async def _upload_plugin(self, environment: BaseEnvironment) -> None:
         await self.exec_as_agent(
