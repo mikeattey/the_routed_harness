@@ -112,6 +112,12 @@ def read_trial(trial: str, prices: dict) -> dict:
         r["rules"] = rules
         r["subtasks"] = sum(1 for x in d if x.get("level") == "subtask")
         r["trace_files"] = [os.path.relpath(f, ROOT) for f in dec]
+    rc = sorted(glob.glob(os.path.join(trial, "agent", "routed", "receipt-*.json")))
+    if rc:
+        rec = json.load(open(rc[-1]))  # the plugin's own end-of-task receipt
+        r["receipt"] = {k: rec.get(k) for k in ("calls", "switches", "cost_usd_at_policy_prices", "cache_hit_rate",
+                                                 "estimated_cost_if_pinned_to_A_usd", "estimate_label")}
+        r["receipt_file"] = os.path.relpath(rc[-1], ROOT)
     return r
 
 
@@ -192,6 +198,22 @@ def main() -> None:
         elif ra.get("resolved") == rb.get("resolved") and rb["cost"] > ra["cost"]:
             worse.append(f"- {i}: same outcome, but Best cost more than A ({rb['cost']:.4f} vs {ra['cost']:.4f}).")
     L += ["", "## Where Best did worse than A", ""] + (worse or ["- None found in these runs."])
+    L += ["", "## Best: the plugin's receipts", "",
+          "From each Best run's `agent/routed/receipt-*.json`, written by the plugin at the end of the task. "
+          "\"Pinned-A estimate\" is the plugin's ESTIMATE of the same token counts priced on configuration A's model; "
+          "\"A actual\" is the real A run on the same task (different tokens, different path).", "",
+          "| Task | Calls | Switches | Sub-tasks | Cache hit rate | Best cost (notional $) | Pinned-A estimate ($) | Best vs estimate | A actual ($) | Receipt |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    for i in ids:
+        r = rows[("best", i)]
+        if not r or not r.get("receipt"):
+            L.append(f"| {i} | | | | | | | | | none |"); continue
+        rc_ = r["receipt"]; ra = rows[("A", i)]
+        est = rc_.get("estimated_cost_if_pinned_to_A_usd") or 0; bc = rc_.get("cost_usd_at_policy_prices") or 0
+        vs = (f"{(bc - est) / est * 100:+.0f}%" if est else "n/a")
+        a_cost = f"{ra['cost']:.4f}" if ra else "not run"
+        L.append(f"| {i} | {rc_.get('calls')} | {rc_.get('switches')} | {r.get('subtasks', 0)} | {rc_.get('cache_hit_rate', 0):.0%} | "
+                 f"{bc:.4f} | {est:.4f} | {vs} | {a_cost} | `{r['receipt_file']}` |")
     L += ["", "## Best: rules fired, per task", ""]
     for i in ids:
         r = rows[("best", i)]
