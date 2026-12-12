@@ -75,7 +75,10 @@ RATE_LIMIT_EXTENSION = """export default function (pi: any) {
   });
 }
 """ % (RATE_LIMIT_PER_MIN, RATE_LIMIT_TOKENS_PER_MIN)
-PI_SETTINGS = {"retry": {"provider": {"maxRetries": 4, "maxRetryDelayMs": 70000}}}
+# Agent-level retries ride out short network drops too (a DNS outage at 18:18 EAT ended a run after
+# Pi's default 3 quick retries: runs/heldout-netfail/).
+PI_SETTINGS = {"retry": {"enabled": True, "maxRetries": 8, "baseDelayMs": 5000, "maxAgentDelayMs": 60000,
+                         "provider": {"maxRetries": 4, "maxRetryDelayMs": 70000}}}
 
 
 class RoutedPiOptions(PiOptions):
