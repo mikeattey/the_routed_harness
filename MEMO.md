@@ -22,6 +22,9 @@ Best = the plugin choosing per call. One run each, capped at 40 model calls, on 
 - Partial progress (target tests passing): A ⟨RESULTS⟩, B 0/34, Best ⟨RESULTS⟩.
 - Cost per task, at list prices we assumed because nothing was billed: A ⟨RESULTS⟩, Best ⟨RESULTS⟩.
   Savings per task are fractions of a cent at these model prices; with a premium model they would scale with its price.
+- Plainly: **Best did worse than A.** It passed fewer target tests than A (0 of 34, against A's ⟨RESULTS⟩). Its lower cost on
+  four tasks came from runs that ended early when the cheap model failed, not from savings. On the one task it
+  finished normally, it cost more than A ($0.190 against $0.121).
 - Time: Best was slower whenever it moved to the local model. Worst case, one call ran 31 minutes.
 
 ## What engineers see

@@ -17,10 +17,14 @@ runs but on few samples; **low** = suggested by the runs, not shown.
    engine's advice. Tests cover the plan floor and sensitive paths. No held-out task touched a sensitive path,
    so no held-out record shows that floor firing.
 3. **The model Pi sent was the model the plugin chose, on every Best call.** High. `model_matches_decision`
-   is true on ⟨RESULTS: n/n⟩ held-out Best calls (decision records under traces/heldout/).
+   is true on 67 of 67 held-out Best calls that completed (decision records under traces/heldout/).
 4. **Every Best call has a record a person can read**: which model ran, why, and the estimated cost of staying
    on the previous model versus switching. High. `scripts/explain_record.py` prints them;
    traces/heldout/<id>/decisions-*.jsonl.
+4b. **A fresh-context sub-task with a written spec ran on a held-out task.** High that it happened once; it says
+   nothing about whether sub-tasks help. Best on copier-org__copier-2646, record 5: `level: subtask`, kind `review`,
+   a 700-character spec written by the agent, routed by the same policy. Pi's own request context is not edited
+   outside sub-tasks.
 5. **No step-down thrash in the held-out runs.** ⟨RESULTS: medium if no record shows a switch back within the
    dwell window⟩. The thrash bug seen in tuning (FAILURES.md U1) was fixed and has a test.
 
@@ -31,10 +35,16 @@ runs but on few samples; **low** = suggested by the runs, not shown.
    every run is capped at 40 turns, and n = 5 with one sample each.
 7. **A made more progress than B by partial credit.** Medium. Target tests passed across tasks: A ⟨RESULTS⟩,
    B 0/34. B (qwen3:8b, thinking off) stopped after 1–3 calls on every task without editing code.
-8. **Best's notional cost per attempted task versus A.** ⟨RESULTS: Best $x vs A $y⟩, medium at best, because
-   prices are notional and Best's runs differ in length. Cost per resolved task cannot be computed (none resolved).
-9. **We do not claim Best keeps A's quality.** With zero resolved tasks on both sides, these runs cannot show it.
-   Partial credit ⟨RESULTS: Best vs A target tests⟩ is the only quality signal, and it is weak.
+8. **Best did not save money in a way these runs can credit.** High. Best's notional cost was lower than A's on
+   the tasks where its run ended early: pyinfra $0.0038, copier $0.0071, fusesoc $0.0054, ytmusicapi $0.0036
+   (A: ⟨RESULTS⟩). Those runs ended because of the failures in FAILURES.md U4–U6, not because routing was
+   efficient, so the lower cost is not a saving. On the one task where Best ran to the turn cap (hermes-webui-330)
+   it cost **more** than A: $0.190 against $0.121, and 17% more than its own pinned-A estimate ($0.162, receipt),
+   because step-up rules and the context-fit floor kept all 41 calls on Gemini, against A's 30 calls. Cost per
+   resolved task cannot be computed (none resolved).
+9. **Best passed fewer target tests than A.** High that this is what happened, low as a statement about the
+   plugin in general (one sample per task). Best passed 0 of 34 target tests across the five tasks; A passed
+   ⟨RESULTS⟩, including 2 of 3 on pyinfra-1679. We do not claim Best keeps A's quality; these runs point the other way.
 
 ## Where it breaks (shown by the runs)
 
