@@ -1,4 +1,4 @@
-# Routing policy (version 1.2.0, 12 Dec 2026)
+# Routing policy (version 1.3.0, 12 Dec 2026)
 
 This is the plain-language version of `plugin/policy.json`. The plugin reads only the JSON file, and every rule below is checked in `decide()` in `plugin/src/core.ts`. If this page and the JSON ever disagree, the JSON is what runs, and the disagreement is a bug.
 
@@ -6,11 +6,13 @@ This is the plain-language version of `plugin/policy.json`. The plugin reads onl
 
 | Tier | Model | Where it runs | Thinking | Price used for decisions (per million tokens) |
 |---|---|---|---|---|
-| 1 | qwen3:8b, 16k context | local Ollama | off | $0.12 input, $0.24 output. **Notional**: the local model is not billed. |
+| 1 | qwen3:8b, 16k context | local Ollama | off | $0.083 input, $0.122 output. **Notional**: the local model is not billed. |
 | 2 | qwen3:8b, 16k context | local Ollama | on (medium) | the same notional price as tier 1 |
-| 3 | Nemotron 3 Ultra 550B (free variant) | OpenRouter | medium | $0.30 input, $1.20 output, $0.06 cache read. **Notional**: the free variant is billed $0. |
+| 3 | Gemini 3.5 Flash Lite | Google AI Studio (free key) | medium | $0.30 input, $2.50 output, $0.03 cache read. **Notional**: the free tier is billed $0. |
 
-Tier 3 was Claude Sonnet 5.5 until 12 Dec 2026, when the OpenRouter credit ran out (see KNOWN_GAPS.md). Every price comes from OpenRouter's price list on 11 Dec 2026, saved in `dev/prices/`.
+Tier 3 has changed twice, both times for quota reasons (see KNOWN_GAPS.md): it was Claude Sonnet 5.5 until the OpenRouter credit ran out, then the free Nemotron 3 Ultra until OpenRouter's 50-requests-a-day free cap was hit, and it has been Gemini 3.5 Flash Lite since policy 1.3.0. Prices are OpenRouter's for the same or nearest model (tier 3: google/gemini-3.5-flash-lite, 11 Dec; tiers 1–2: qwen/qwen3.5-9b, 12 Dec, because OpenRouter lists no qwen3-8b). Tier 3 costs 3.6× tier 1 on input and 20× on output.
+
+**Call cap:** every configuration (A, B and best) stops after 40 model turns, because the free tier allows 500 requests a day. A run that hits the cap is reported as capped.
 
 ## Limits
 

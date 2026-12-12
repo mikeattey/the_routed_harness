@@ -1,4 +1,4 @@
-# Design: routed-harness (plugin 1.0.0, policy 1.2.0, 12 Dec 2026)
+# Design: routed-harness (plugin 1.0.0, policy 1.3.0, 12 Dec 2026)
 
 Pi 1.8.0 (`pi --version`: 1.8.0) and Harbor 0.28.0 (`harbor --version`: 0.28.0). Code: `plugin/index.ts` connects the plugin to Pi; `plugin/src/core.ts` holds the logic, with no Pi imports, so it can be unit-tested.
 
@@ -6,11 +6,11 @@ Pi 1.8.0 (`pi --version`: 1.8.0) and Harbor 0.28.0 (`harbor --version`: 0.28.0).
 
 | Tier | Model | Effort | Notional price per M tokens (in / out / cache read) |
 |---|---|---|---|
-| 1 | qwen3:8b with a 16k context, on local Ollama | thinking off | 0.12 / 0.24 / no cache |
+| 1 | qwen3:8b with a 16k context, on local Ollama | thinking off | 0.083 / 0.122 / no cache |
 | 2 | the same model | thinking medium | the same |
-| 3 | `nvidia/nemotron-3-ultra-550b-a55b:free` on OpenRouter | medium | 0.30 / 1.20 / 0.06 |
+| 3 | `gemini-3.5-flash-lite` through a Google AI Studio free key | medium | 0.30 / 2.50 / 0.03 |
 
-Every price is notional: none of these models bills us. The prices are OpenRouter's for the paid equivalents on 11 Dec 2026. Tier 3 was Claude Sonnet 5.5 until the OpenRouter credit ran out (the HTTP 402 is in `runs/tuning/tune-best-1`). Tiers 1 and 2 are the same model with different reasoning effort, so moving between them does not change which cache the next call reads.
+Every price is notional: none of these models bills us. The prices are OpenRouter's for the same or nearest model (qwen3.5-9b stands in for qwen3:8b). Tier 3 changed twice for quota reasons: Claude Sonnet 5.5 (HTTP 402, `runs/tuning/tune-best-1`), then Nemotron 3 Ultra free (OpenRouter's 50-requests-a-day cap, `runs/heldout-429/`), then Gemini 3.5 Flash Lite. Tiers 1 and 2 are the same model with different reasoning effort, so moving between them does not change which cache the next call reads.
 
 ## 2. Engines behind one interface
 
@@ -49,17 +49,17 @@ The plugin never rewrites a request outside a sub-task.
 
 For a prompt of P tokens and expected output O (the mean output of earlier calls; 400 before the first):
 - **Prompt size.** Before any usage has been reported, P = 1,390 (measured overhead of Pi's system prompt and tool definitions) + message characters ÷ 4. After that, P = the last reported prompt tokens + new characters ÷ 4.
-- **Warm cache.** A tier is warm if it was last called less than its cache lifetime ago and after the last compaction (Nemotron: 300 s, an assumption; Ollama: no cache priced).
+- **Warm cache.** A tier is warm if it was last called less than its cache lifetime ago and after the last compaction (Gemini: 300 s, an assumption; Ollama: no cache priced).
 - **Next call.** next = cached × read price + uncached × (write price if the provider caches, otherwise input price) + O × output price.
 - **Horizon.** horizon = next + 4 × (P × steady rate + O × write rate + O × output price). The comparison runs over 5 calls, because a switch is only worth it if it pays back over the calls that follow.
 
-Every decision record holds `estimate.stay`, `estimate.switch` (when the tier changes) and the reported usage after the call (`actual.usage`, `cost_usd_at_policy_prices`, `estimate_error_usd`), so each estimate can be checked against what happened. In practice, a step down from a warm tier 3 to qwen rarely pays at these prices: a cache read costs 0.06 against qwen's 0.12 uncached input, so the saving has to come from output tokens.
+Every decision record holds `estimate.stay`, `estimate.switch` (when the tier changes) and the reported usage after the call (`actual.usage`, `cost_usd_at_policy_prices`, `estimate_error_usd`), so each estimate can be checked against what happened. In practice, a step down from a warm tier 3 to qwen pays mainly on output: a Gemini cache read costs 0.03 against qwen's 0.083 uncached input, but Gemini output costs 2.50 against qwen's 0.122.
 
 ## 6. What a switch loses, and compaction
 
 - **Provider cache.** The new model starts cold. Recorded as `what_switch_loses.provider_cache`.
 - **Thinking blocks.** Pi drops thinking blocks written by another model after a switch (seen 9 Dec, `traces/observations`). Recorded as `thinking_blocks_dropped_by_pi`, with a count.
-- **Speed.** In the tuning run, qwen calls under x86 emulation took 31–65 seconds against 2–9 seconds for Nemotron (`tune-best-2`, calls 4–6). The latency rule stops step-downs once qwen's median passes 60 seconds.
+- **Speed.** In the tuning run, qwen calls under x86 emulation took 31–65 seconds against 2–9 seconds for Nemotron, the tier 3 at the time (`tune-best-2`, calls 4–6). The latency rule stops step-downs once qwen's median passes 60 seconds.
 - **Compaction.** `session_compact` sets `compactedAt` and resets the prompt-size baseline, so every tier is treated as cold. A `compaction` record is written.
 
 ## 7. Engineer control and records
@@ -77,3 +77,4 @@ Yes. Because routing is a virtual model, the choice is made inside the request i
 - The first-call overhead of 1,390 tokens was added.
 - The thrash fix was added: before it, call 7 moved back to tier 3 on weak engine advice after 3 calls on tier 2 and lost a warm cache.
 - The Nemotron cache price was added, after the free variant reported cache reads.
+- Policy 1.3.0 moved tier 3 to Gemini and capped every configuration at 40 model turns (free-tier quota).
