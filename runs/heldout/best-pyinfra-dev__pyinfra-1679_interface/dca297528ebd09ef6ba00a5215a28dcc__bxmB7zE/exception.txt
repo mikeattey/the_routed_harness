@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/single_step.py", line 77, in _run_agent
+    await self._run_agent_phase(
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 800, in _run_agent_phase
+    await wait_for_real_time(
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/deadline.py", line 56, in wait_for_real_time
+    result = await aw
+             ^^^^^^^^
+  File "/Users/michaelabebe/Documents/TRP/Week1/routed_harness/harbor_ext/routed_pi.py", line 211, in run
+    await self.exec_as_agent(
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1126, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NonZeroAgentExitCodeError: Command failed (exit 143): pi_instruction_1056bbbc8025455d863aa472c35f5417="$PI_INSTRUCTION_1056BBBC8025455D863AA472C35F5417"; unset PI_INSTRUCTION_1056BBBC8025455D863AA472C35F5417; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions /logs/agent/routed && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_1056bbbc8025455d863aa472c35f5417" | PI_CODING_AGENT_DIR=/tmp/harbor-pi-agent pi --print --mode json --session-dir /logs/agent/pi/sessions --provider routed --model auto --extension /tmp/harbor-pi-agent/max-turns.ts --extension /tmp/harbor-pi-agent/rate-limit.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+stdout:  hostname,\n        _pyinfra_ssh_forward_agent=None,\n        _pyinfra_ssh_config_file=None,\n        _pyinfra_ssh_known_hosts_file=None,\n        _pyinfra_ssh_strict_host_key_checking=None,\n        _pyinfra_ssh_paramiko_connect_kwargs=None,\n       ... [7192 chars truncated] ... "user\"),\n        }\n        config.update(shorthand_config)\n\n        return hostname, config\n"}],"isError":false,"durationMs":10,"timestamp":1797090390207}]}
+{"type":"turn_start"}
+{"type":"entry_appended","entry":{"type":"custom","customType":"pi.virtual-model-state","data":{"provider":"routed","modelId":"auto","state":{"tier":2}},"id":"9127620d","parentId":"a39afb74","timestamp":"2026-12-12T15:46:30.212Z"}}
+{"type":"message_start","message":{"role":"assistant","content":[],"api":"openai-completions","provider":"ollama","model":"qwen3-8b-16k","usage":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"totalTokens":0,"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"total":0}},"stopReason":"pending","timestamp":1797090390246}}
+
+stderr: None

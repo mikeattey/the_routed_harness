@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "3317bea5-8fe8-4550-a568-16b0f7b44ff4",
+    "started_at": "2026-12-12T18:19:24.534628",
+    "updated_at": "2026-12-12T18:45:03.954764",
+    "finished_at": "2026-12-12T18:45:03.954764",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__google/gemini-3.5-flash-lite__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "dca297528ebd09ef6ba00a5215a28dcc__iHHYD6J"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 1151227,
+        "n_cache_tokens": 1021993,
+        "n_output_tokens": 25904,
+        "cost_usd": 0.13418999
+    }
+}

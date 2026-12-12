@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/single_step.py", line 77, in _run_agent
+    await self._run_agent_phase(
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 800, in _run_agent_phase
+    await wait_for_real_time(
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/deadline.py", line 56, in wait_for_real_time
+    result = await aw
+             ^^^^^^^^
+  File "/Users/michaelabebe/Documents/TRP/Week1/routed_harness/harbor_ext/routed_pi.py", line 211, in run
+    await self.exec_as_agent(
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1126, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/michaelabebe/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.ApiRateLimitError: Command failed (exit 137): pi_instruction_b3e65db8cb0d4c01aac03fc0238e3cb1="$PI_INSTRUCTION_B3E65DB8CB0D4C01AAC03FC0238E3CB1"; unset PI_INSTRUCTION_B3E65DB8CB0D4C01AAC03FC0238E3CB1; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions /logs/agent/routed && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_b3e65db8cb0d4c01aac03fc0238e3cb1" | PI_CODING_AGENT_DIR=/tmp/harbor-pi-agent pi --print --mode json --session-dir /logs/agent/pi/sessions --provider google --model gemini-3.5-flash-lite --thinking medium --extension /tmp/harbor-pi-agent/max-turns.ts --extension /tmp/harbor-pi-agent/rate-limit.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+stdout: bash: line 21:   126 Done                    printf "%s" "$pi_instruction_b3e65db8cb0d4c01aac03fc0238e3cb1"
+       127 Killed                  | PI_CODING_AGENT_DIR=/tmp/harbor-pi-agent pi --print --mode json --session-dir /logs/agent/pi/sessions --p ... [7608 chars truncated] ... 0Safkz8r/rCnBPyOEuveFUUjlZE3LIIeBroq+YprxJxruzUr4OFk8DVVtNIdr55Ey4Tl6Lz+khsrJwoNx8RRxMBuhDObPc3IT+kzFYBzomBaflTUZAOw=="},{"type":"text","text":""}],"api":"google-generative-ai","provider":"google","model":"gemini-3.5-flash-lite","usage":{"input":4178,"output":38,"cacheRead":27236,"cacheWrite":0,"reasoning":20,"totalTokens":31452,"cost":{"input":0.0012534,"output":0.000095,"cacheRead":0.00081708,"cacheWrite":0,"total":0.00216548,"totalFromProvider":false}},"stopReason":"toolUse","timestamp":1797092563188,"responseId":"1XQda6KuG8z-vdIP1ZHrmAs","rawStopReason":"STOP","durationMs":1758,"thinkingLevel":"medium"}}
+{"type":"tool_execution_start","toolCallId":"call_11124049783818906775","toolName":"bash","args":{"command":"pytest","timeout":null}}
+
+stderr: None
