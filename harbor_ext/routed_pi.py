@@ -57,7 +57,7 @@ NODE_URL = f"https://nodejs.org/dist/v{NODE_VERSION}/node-v{NODE_VERSION}-linux-
 # A and best get the same two guards: a throttle (about 12 requests and 200k input tokens per 60 s)
 # and provider-level retries that honour the server's retry delay. B is local and needs neither.
 RATE_LIMIT_PER_MIN = 12  # observed to let one extra request through, so 12 keeps us <= 13 of 15
-RATE_LIMIT_TOKENS_PER_MIN = 200_000  # Gemini free tier allows 250,000 input tokens per minute
+RATE_LIMIT_TOKENS_PER_MIN = 120_000  # Gemini free tier allows 250,000; 200,000 by estimate still hit it (runs/heldout A-hermes, 18:16)
 RATE_LIMIT_EXTENSION = """export default function (pi: any) {
   const limit = %d, tokenLimit = %d, windowMs = 60_000;
   const sent: { t: number; tok: number }[] = [];
