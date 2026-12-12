@@ -32,18 +32,18 @@ runs but on few samples; **low** = suggested by the runs, not shown.
    olofk__fusesoc-776 (1/1 target test, 14/14 existing tests). Best failed the same task when its switch back to
    Gemini was rejected (FAILURES.md U5). The numbers are small, because the models are weak (Gemini 3.5 Flash Lite, qwen3:8b),
    every run is capped at 40 turns, and n = 5 with one sample each.
-7. **A made more progress than B by partial credit.** Medium. Target tests passed across tasks: A 3 of 8 on the three tasks with a verifier result so far (copier has none) ⟨YTM⟩,
+7. **A made more progress than B by partial credit.** Medium. Target tests passed across tasks: A 3 of 33 on the four tasks with a verifier result (copier has none),
    B 0/34. B (qwen3:8b, thinking off) stopped after 1–3 calls on every task without editing code.
 8. **Best did not save money in a way these runs can credit.** High. Best's notional cost was lower than A's on
    the tasks where its run ended early: pyinfra $0.0038, copier $0.0071, fusesoc $0.0054, ytmusicapi $0.0036
-   (A: pyinfra $0.1342, copier $0.0444, fusesoc $0.1169 ⟨YTM⟩). Those runs ended because of the failures in FAILURES.md U4–U6, not because routing was
+   (A: pyinfra $0.1342, copier $0.0444, fusesoc $0.1169, ytmusicapi $0.1616). Those runs ended because of the failures in FAILURES.md U4–U6, not because routing was
    efficient, so the lower cost is not a saving. On the one task where Best ran to the turn cap (hermes-webui-330)
    it cost **more** than A: $0.190 against $0.121, and 17% more than its own pinned-A estimate ($0.162, receipt),
    because step-up rules and the context-fit floor kept all 41 calls on Gemini, against A's 30 calls. Cost per
-   resolved task cannot be computed (none resolved).
+   resolved task: A $0.578 (one resolved task); Best cannot be computed (none resolved).
 9. **Best passed fewer target tests than A.** High that this is what happened, low as a statement about the
    plugin in general (one sample per task). Best passed 0 of 34 target tests across the five tasks; A passed
-   3 of 8 on the three tasks with a verifier result so far (copier has none) ⟨YTM⟩, including 2 of 3 on pyinfra-1679 and the whole of fusesoc-776, and
+   3 of 33 on the four tasks with a verifier result (copier has none), including 2 of 3 on pyinfra-1679 and the whole of fusesoc-776, and
    resolved one task to Best's none. We do not claim Best keeps A's quality; these runs point the other way.
 
 ## Where it breaks (shown by the runs)
