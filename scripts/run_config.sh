@@ -20,6 +20,9 @@ done
 OUT="${OUT:-runs/heldout}"
 for ID in "${IDS[@]}"; do
   echo "== $V $ID $(date)"
-  PYTHONPATH=. harbor run -t "swe-rebench/$ID" -a harbor_ext.routed_pi:RoutedPi --ak version=1.8.0 --ak variant="$V" --ak max_turns="${MAX_TURNS:-40}" -m "$M" \
+  # Use the task already cached by Harbor (no registry lookup, so a DNS blip cannot fail the run).
+  LOCAL=$(ls -d "$HOME/.cache/harbor/tasks/packages/swe-rebench/$ID"/*/ 2>/dev/null | head -1)
+  if [ -n "$LOCAL" ]; then TASK=(-p "$LOCAL"); else TASK=(-t "swe-rebench/$ID"); fi
+  PYTHONPATH=. harbor run "${TASK[@]}" -a harbor_ext.routed_pi:RoutedPi --ak version=1.8.0 --ak variant="$V" --ak max_turns="${MAX_TURNS:-40}" -m "$M" \
     --allow-agent-host host.docker.internal --agent-setup-timeout-multiplier 3 -n 1 -o "$OUT" --job-name "$V-$ID" -y ${EXTRA[@]+"${EXTRA[@]}"}
 done
