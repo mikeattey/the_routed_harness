@@ -64,11 +64,11 @@ export function loadPolicy(text: string): PolicyLoad {
 }
 
 /** Used when policy.json fails its check: every tier is the strong model, so routing fails closed. */
-const TOP_TIER = { provider: "orfree", model: "nvidia/nemotron-3-ultra-550b-a55b:free", thinking: "medium" as Thinking, label: "fail-closed default" };
+const TOP_TIER = { provider: "google", model: "gemini-3.5-flash-lite", thinking: "medium" as Thinking, label: "fail-closed default" };
 export const SAFE_DEFAULT: Policy = {
   version: "safe-default", engine: "rules", pinned_model_when_off: 3,
   tiers: { "1": TOP_TIER, "2": TOP_TIER, "3": TOP_TIER },
-  prices_usd_per_million_tokens: { "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": { input: 0.3, output: 1.2, cache_read: 0.3, cache_write: 0.3, cache_lifetime_s: 0, notional: true, source: "built-in default (notional)" } },
+  prices_usd_per_million_tokens: { "google/gemini-3.5-flash-lite": { input: 0.3, output: 2.5, cache_read: 0.03, cache_write: 0.3, cache_lifetime_s: 300, notional: true, source: "built-in default (notional)" } },
   cost_ceiling_per_task_usd: 1e9, latency_target_ms_per_call: 1e9, context_fit: { id: "context-fit", headroom: 0.8 },
   floors: [], step_up: [], step_down: [{ id: "down-after-success", at_least: 3 }], no_switch: [{ id: "stay-min-dwell", calls: 3 }, { id: "stay-cost", horizon_calls: 5 }],
   ceiling: { id: "ceiling-spend" }, latency: { id: "latency-slow-tier" },

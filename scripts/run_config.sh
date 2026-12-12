@@ -3,11 +3,12 @@
 # Usage: scripts/run_config.sh <A|B|best> <ids-file|id...> [-- extra harbor args]
 #   scripts/run_config.sh best HELDOUT.md          # ids are read from lines like "- <id>" or bare ids
 #   scripts/run_config.sh B olofk__fusesoc-724 -- --agent-timeout-multiplier 0.4
-# Output: runs/heldout/<config>-<id>/ (or $OUT). Needs OPENROUTER_API_KEY for A and best (.env is loaded if present).
+# Every config is capped at MAX_TURNS model turns (default 40; free-tier quota).
+# Output: runs/heldout/<config>-<id>/ (or $OUT). Needs GEMINI_API_KEY for A and best (.env is loaded if present).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 V="$1"; shift
-case "$V" in A) M="orfree/nvidia/nemotron-3-ultra-550b-a55b:free";; B) M="ollama/qwen3-8b-16k";; best) M="routed/auto";;
+case "$V" in A) M="google/gemini-3.5-flash-lite";; B) M="ollama/qwen3-8b-16k";; best) M="routed/auto";;
   *) echo "config must be A, B or best" >&2; exit 2;; esac
 IDS=(); EXTRA=()
 while [ $# -gt 0 ]; do
@@ -19,6 +20,6 @@ done
 OUT="${OUT:-runs/heldout}"
 for ID in "${IDS[@]}"; do
   echo "== $V $ID $(date)"
-  PYTHONPATH=. harbor run -t "swe-rebench/$ID" -a harbor_ext.routed_pi:RoutedPi --ak version=1.8.0 --ak variant="$V" -m "$M" \
-    --allow-agent-host host.docker.internal -n 1 -o "$OUT" --job-name "$V-$ID" -y ${EXTRA[@]+"${EXTRA[@]}"}
+  PYTHONPATH=. harbor run -t "swe-rebench/$ID" -a harbor_ext.routed_pi:RoutedPi --ak version=1.8.0 --ak variant="$V" --ak max_turns="${MAX_TURNS:-40}" -m "$M" \
+    --allow-agent-host host.docker.internal --agent-setup-timeout-multiplier 3 -n 1 -o "$OUT" --job-name "$V-$ID" -y ${EXTRA[@]+"${EXTRA[@]}"}
 done

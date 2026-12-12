@@ -6,7 +6,8 @@ from typing import Any
 
 OLLAMA_BASE_URL = "http://host.docker.internal:11434/v1"
 OLLAMA_MODEL = "qwen3-8b-16k"
-NEMOTRON = ("orfree", "nvidia/nemotron-3-ultra-550b-a55b:free")
+NEMOTRON = ("orfree", "nvidia/nemotron-3-ultra-550b-a55b:free")  # tier 3 for policy 1.1-1.2
+GEMINI = ("google", "gemini-3.5-flash-lite")  # tier 3 from policy 1.3.0; built into Pi, reads GEMINI_API_KEY
 
 
 def models_json(ollama_base_url: str = OLLAMA_BASE_URL) -> dict[str, Any]:
@@ -36,9 +37,9 @@ def models_json(ollama_base_url: str = OLLAMA_BASE_URL) -> dict[str, Any]:
                         "input": ["text"],
                         "contextWindow": 16384,
                         "maxTokens": 4096,
-                        # Notional price (qwen/qwen3-14b on OpenRouter, 11 Dec 2026).
+                        # Notional price (qwen/qwen3.5-9b on OpenRouter, 12 Dec 2026).
                         # ASSUMPTION, see KNOWN_GAPS.md. Cache reads priced as input to match policy (cache_lifetime_s 0).
-                        "cost": {"input": 0.12, "output": 0.24, "cacheRead": 0.12, "cacheWrite": 0.12},
+                        "cost": {"input": 0.083, "output": 0.122, "cacheRead": 0.083, "cacheWrite": 0.083},
                     }
                 ],
             },

@@ -3,7 +3,7 @@
 # Usage: scripts/install.sh [PI_AGENT_DIR]   (default: $PI_CODING_AGENT_DIR or ~/.pi/agent)
 # Writes models.json with the Ollama (tiers 1-2) and OpenRouter free (tier 3) providers.
 # Needs: pi 1.8.0 (npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0),
-#        Ollama serving qwen3-8b-16k, and OPENROUTER_API_KEY in the environment at run time.
+#        Ollama serving qwen3-8b-16k, and GEMINI_API_KEY in the environment at run time.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${1:-${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}}"

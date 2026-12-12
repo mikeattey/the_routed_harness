@@ -1,14 +1,15 @@
 """Harbor agent that runs Pi 1.8.0 in one of three configurations.
 
-  A    : Pi pinned to the premium model (orfree/nvidia/nemotron-3-ultra-550b-a55b:free via
-         OpenRouter; replaced Claude Sonnet 5.5 on 12 Dec 2026 when OpenRouter credit ran out), no plugin.
+  A    : Pi pinned to the premium model (google/gemini-3.5-flash-lite, Google AI Studio free key),
+         no plugin. History: Claude Sonnet 5.5 (OpenRouter credit ran out), then Nemotron 3 Ultra free
+         (OpenRouter free-models-per-day cap), then Gemini from 12 Dec 2026.
   B    : Pi pinned to the cheap model (local qwen3:8b via Ollama, thinking off), no plugin.
   best : Pi with the routed-harness plugin loaded, model routed/auto.
 
 Usage (from the repo root):
   harbor run -t swe-rebench/<id> -a harbor_ext.routed_pi:RoutedPi \
       --ak version=1.8.0 --ak variant=best -m routed/auto \
-      --ae OPENROUTER_API_KEY=... -o runs/heldout --job-name best-<id>
+      -o runs/heldout --job-name best-<id>    (GEMINI_API_KEY in the environment for A and best)
 
 The plugin directory (plugin/) is uploaded into Pi's extensions folder inside
 the task container. Decision records are written under the agent logs dir
@@ -38,10 +39,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_DIR = REPO_ROOT / "plugin"
 REMOTE_EXT_DIR = _REMOTE_PI_CONFIG_DIR / "extensions" / "routed-harness"
 
-from harbor_ext.models_config import NEMOTRON, OLLAMA_BASE_URL, OLLAMA_MODEL, models_json
+from harbor_ext.models_config import GEMINI, OLLAMA_BASE_URL, OLLAMA_MODEL, models_json
 
 CONFIG_MODELS = {
-    "A": NEMOTRON,
+    "A": GEMINI,
     "B": ("ollama", OLLAMA_MODEL),
     "best": ("routed", "auto"),
 }
@@ -88,10 +89,10 @@ class RoutedPi(Pi):
 
         env: dict[str, str] = {}
         if config in ("A", "best"):
-            key = self._get_env("OPENROUTER_API_KEY")
+            key = self._get_env("GEMINI_API_KEY")
             if not key:
-                raise ValueError("OPENROUTER_API_KEY is required for config A and best")
-            env["OPENROUTER_API_KEY"] = key
+                raise ValueError("GEMINI_API_KEY is required for config A and best")
+            env["GEMINI_API_KEY"] = key
 
         await self._ensure_config_dir(environment)
         await self._write_custom_models_json(environment, models_json())
@@ -114,6 +115,12 @@ class RoutedPi(Pi):
                 environment,
                 command=f"rm -rf {shlex.quote((_REMOTE_PI_CONFIG_DIR / 'extensions').as_posix())}",
             )
+
+        # Call cap (--ak max_turns=N): Harbor's own max-turns extension aborts Pi after N model turns.
+        # Same cap for A, B and best; a run that hits it is reported as capped (quota-limited).
+        cap = ""
+        if self.options.max_turns is not None:
+            cap = f"--extension {shlex.quote(await self._write_max_turns_extension(environment, self.options.max_turns))} "
 
         thinking = ""
         if config == "B":
@@ -140,7 +147,7 @@ class RoutedPi(Pi):
                 "pi --print --mode json "
                 f"--session-dir {shlex.quote(str(session_dir))} "
                 f"--provider {shlex.quote(provider)} --model {shlex.quote(model_id)} "
-                f"{thinking}"
+                f"{thinking}{cap}"
                 '3>&- 2>&1; echo "$?" >&3; } | '
                 f"node -e {shlex.quote(_PI_LOG_FILTER)} 3>&- > {log_path}"
                 ") || status=$?; "
