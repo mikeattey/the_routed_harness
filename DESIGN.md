@@ -55,6 +55,16 @@ For a prompt of P tokens and expected output O (the mean output of earlier calls
 
 Every decision record holds `estimate.stay`, `estimate.switch` (when the tier changes) and the reported usage after the call (`actual.usage`, `cost_usd_at_policy_prices`, `estimate_error_usd`), so each estimate can be checked against what happened. In practice, a step down from a warm tier 3 to qwen pays mainly on output: a Gemini cache read costs 0.03 against qwen's 0.083 uncached input, but Gemini output costs 2.50 against qwen's 0.122.
 
+**Break-even (policy 1.3.0 prices, 5-call horizon).** Let Δ be the part of the prompt Gemini has not cached. Putting the prices into the formulas above (all in $ per million tokens):
+- stay on a warm Gemini cache: 0.15·P + 0.27·Δ + 13.70·O
+- switch to qwen (no cache priced): 0.415·P + 0.942·O
+
+Switching to qwen is cheaper only while **P < (0.27·Δ + 12.758·O) ÷ 0.265**. For a typical call (Δ = 1,000 new tokens, O = 139) that is **about 7,700 prompt tokens**; above it, `stay-cost` refuses the step down. When Gemini's cache is **cold** (Δ = P: first call, more than 300 s since the last Gemini call, or after compaction) the inequality always holds, so a cold cache is always a moment where a step down is allowed on cost. Checked against held-out records:
+- Best pyinfra-1679, call 4: P = 7,948, Δ = 3,459, O = 129 → break-even 9,735 tokens; the formulas give stay $0.003893 and switch $0.003420, the exact values in the record; the plugin switched (FAILURES.md U4).
+- Best hermes-webui-330, call 4: P = 21,683, Δ = 13,599, O = 139 → break-even 20,548 tokens; stay $0.008828 as recorded; `stay-cost` refused the step down.
+
+Gap: when `stay-cost` refuses a switch, the record keeps `estimate.switch: null`. `decide()` computes the switch estimate but only stores it when the tier changes (KNOWN_GAPS.md).
+
 ## 6. What a switch loses, and compaction
 
 - **Provider cache.** The new model starts cold. Recorded as `what_switch_loses.provider_cache`.

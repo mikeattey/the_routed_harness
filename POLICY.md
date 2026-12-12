@@ -46,7 +46,7 @@ A step-up rule may cost more than staying, because it is there for quality. An e
 ## When not to switch
 
 - **`stay-min-dwell`:** stay on a tier for at least three calls after any switch.
-- **`stay-cost`:** do not switch when the next five calls would cost more after switching than staying. Staying on a model with a warm cache usually wins, which is the main reason a step down is refused.
+- **`stay-cost`:** do not switch when the next five calls would cost more after switching than staying. Staying on a model with a warm cache usually wins, which is the main reason a step down is refused. With 1.3.0 prices, leaving a warm Gemini cache for qwen pays off only while the prompt is below about 7,700 tokens (for 1,000 new tokens and 139 output tokens); when Gemini's cache is cold (first call, more than 300 s idle, or after compaction), a step down always passes this check. The calculation is in DESIGN.md §5.
 
 ## Engineer control
 
