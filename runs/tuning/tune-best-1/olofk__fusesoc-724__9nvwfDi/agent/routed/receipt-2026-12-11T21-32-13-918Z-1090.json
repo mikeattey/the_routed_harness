@@ -1,0 +1,17 @@
+{
+  "type": "receipt",
+  "ts": "2026-12-11T21:32:15.415Z",
+  "calls": 1,
+  "switches": 0,
+  "model_mix": {
+    "openrouter/anthropic/claude-sonnet-5.5": 1
+  },
+  "cost_usd_at_policy_prices": 0,
+  "cache_hit_rate": 0,
+  "estimated_cost_if_pinned_to_A_usd": 0,
+  "estimate_label": "ESTIMATE: same token counts priced on configuration A's model",
+  "notional_prices": [
+    "ollama/qwen3-8b-16k"
+  ],
+  "routing_off": false
+}

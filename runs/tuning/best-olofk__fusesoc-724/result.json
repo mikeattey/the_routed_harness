@@ -1,0 +1,34 @@
+{
+    "schema_version": 1,
+    "id": "87dc2458-3971-4e63-9a60-ae476f373bb8",
+    "started_at": "2026-12-12T17:17:39.139893",
+    "updated_at": "2026-12-12T14:32:45.482099Z",
+    "finished_at": null,
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 1,
+        "n_retries": 0,
+        "evals": {
+            "pi__routed/auto__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "CancelledError": [
+                        "olofk__fusesoc-724__TfHiCkz"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 81592,
+        "n_cache_tokens": 38183,
+        "n_output_tokens": 755,
+        "cost_usd": 0.016055689999999997
+    }
+}

@@ -1,0 +1,143 @@
+{
+    "schema_version": 1,
+    "id": "d407edd4-1ec2-4c84-bc4f-cb185e20f8c8",
+    "task_name": "swe-rebench/olofk__fusesoc-724",
+    "trial_name": "olofk__fusesoc-724__HCyQDJz",
+    "trial_uri": "file:///Users/michaelabebe/Documents/TRP/Week1/routed_harness/runs/tuning/smoke-B-qwen/olofk__fusesoc-724__HCyQDJz",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "olofk__fusesoc-724",
+        "ref": "latest"
+    },
+    "source": null,
+    "task_checksum": "812a2150fe30bdade777ac4dff96869d09f5f363d9cd31484a1cc3dc576dc23e",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/olofk__fusesoc-724",
+            "ref": "latest",
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "olofk__fusesoc-724__HCyQDJz",
+        "trials_dir": "runs/tuning/smoke-B-qwen",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 0.4,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "pi",
+            "import_path": null,
+            "model_name": "openai/qwen3-8b-16k",
+            "base_url": "http://host.docker.internal:11434/v1",
+            "model_api_key_name": "OLLAMA_KEY",
+            "model_api_format": "openai_chat_completions",
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [
+                "host.docker.internal"
+            ],
+            "kwargs": {
+                "version": "1.8.0",
+                "context_window": 16384,
+                "max_output_tokens": 4096
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "535ac812-b23c-49dd-9eb2-373a261ec618",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "qwen3-8b-16k",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 1589,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 682,
+        "cost_usd": null,
+        "model_usage": {
+            "harbor-endpoint/qwen3-8b-16k": {
+                "n_input_tokens": 1589,
+                "n_cache_tokens": 0,
+                "n_output_tokens": 682,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-11T21:06:45.148247Z",
+    "finished_at": "2026-12-11T21:27:56.133559Z",
+    "environment_setup": {
+        "started_at": "2026-12-11T21:06:45.216082Z",
+        "finished_at": "2026-12-11T21:22:50.254498Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-11T21:22:50.262675Z",
+        "finished_at": "2026-12-11T21:26:37.107438Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-11T21:26:37.142655Z",
+        "finished_at": "2026-12-11T21:27:24.488583Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-11T21:27:25.099649Z",
+        "finished_at": "2026-12-11T21:27:43.123147Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

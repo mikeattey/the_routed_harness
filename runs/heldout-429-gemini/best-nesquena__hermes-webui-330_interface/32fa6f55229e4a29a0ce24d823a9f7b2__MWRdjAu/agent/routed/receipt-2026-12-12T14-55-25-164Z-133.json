@@ -1,0 +1,18 @@
+{
+  "type": "receipt",
+  "ts": "2026-12-12T14:55:58.013Z",
+  "calls": 11,
+  "switches": 0,
+  "model_mix": {
+    "google/gemini-3.5-flash-lite": 11
+  },
+  "cost_usd_at_policy_prices": 0.024174,
+  "cache_hit_rate": 0.773909,
+  "estimated_cost_if_pinned_to_A_usd": 0.018222,
+  "estimate_label": "ESTIMATE: same token counts priced on configuration A's model",
+  "notional_prices": [
+    "ollama/qwen3-8b-16k",
+    "google/gemini-3.5-flash-lite"
+  ],
+  "routing_off": false
+}

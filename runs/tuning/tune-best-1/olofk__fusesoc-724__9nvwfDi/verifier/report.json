@@ -1,0 +1,12 @@
+{
+  "fail_to_pass": {
+    "tests/test_usecases.py::test_update_git_library_with_fixed_version": "FAILED"
+  },
+  "pass_to_pass": {
+    "tests/test_usecases.py::test_git_library_with_default_branch_is_added_and_updated": "PASSED",
+    "tests/test_usecases.py::test_usage_error_leads_to_nonzero_exit_code": "PASSED"
+  },
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false
+}

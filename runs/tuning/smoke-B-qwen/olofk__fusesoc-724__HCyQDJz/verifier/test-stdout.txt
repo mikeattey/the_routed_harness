@@ -1,0 +1,35 @@
+============================= test session starts ==============================
+collecting ... collected 3 items
+
+tests/test_usecases.py::test_git_library_with_default_branch_is_added_and_updated PASSED [ 33%]
+tests/test_usecases.py::test_update_git_library_with_fixed_version FAILED [ 66%]
+tests/test_usecases.py::test_usage_error_leads_to_nonzero_exit_code PASSED [100%]
+
+=================================== FAILURES ===================================
+/testbed/tests/test_usecases.py:43: AssertionError: assert 'Checked out fusesoc-generators at version v0.1.4' in 'INFO     fusesoc.provider.git:git.py:31 Cloning library into fusesoc_libraries/fusesoc-generators\nINFO     fusesoc.provider.git:git.py:22 Checkout out fusesoc-generators at version v0.1.4\n'
+==================================== PASSES ====================================
+__________ test_git_library_with_default_branch_is_added_and_updated ___________
+----------------------------- Captured stdout call -----------------------------
+Already up to date.
+----------------------------- Captured stderr call -----------------------------
+INFO: Cloning library into fusesoc_libraries/fusesoc-generators
+Cloning into 'fusesoc_libraries/fusesoc-generators'...
+INFO: fusesoc-generators : Updating...
+INFO: fusesoc-generators : Updating...
+------------------------------ Captured log call -------------------------------
+INFO     fusesoc.provider.git:git.py:31 Cloning library into fusesoc_libraries/fusesoc-generators
+INFO     fusesoc.librarymanager:librarymanager.py:71 fusesoc-generators : Updating...
+_________________ test_usage_error_leads_to_nonzero_exit_code __________________
+----------------------------- Captured stderr call -----------------------------
+usage: fusesoc [-h] [--version] [--cores-root CORES_ROOT] [--config CONFIG]
+               [--monochrome] [--verbose] [--log-file LOG_FILE]
+               {fetch,core,tool,list-cores,core-info,gen,list-paths,library,run,config}
+               ...
+fusesoc: error: unrecognized arguments: --option_does_not_exist
+=========================== short test summary info ============================
+PASSED tests/test_usecases.py::test_git_library_with_default_branch_is_added_and_updated
+PASSED tests/test_usecases.py::test_usage_error_leads_to_nonzero_exit_code
+FAILED tests/test_usecases.py::test_update_git_library_with_fixed_version - A...
+========================= 1 failed, 2 passed in 15.18s =========================
+SWE-rebench results:
+FAILED
