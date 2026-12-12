@@ -53,6 +53,26 @@ NODE_TGZ = REPO_ROOT / "dev" / "cache" / f"node-v{NODE_VERSION}-linux-x64.tar.gz
 NODE_URL = f"https://nodejs.org/dist/v{NODE_VERSION}/node-v{NODE_VERSION}-linux-x64.tar.gz"
 
 
+# Gemini free tier: 15 requests per minute per model. Pi does not wait out a 429 by default, so
+# A and best get the same two guards: a throttle (about 12 requests per 60 s, all providers)
+# and provider-level retries that honour the server's retry delay. B is local and needs neither.
+RATE_LIMIT_PER_MIN = 12  # observed to let one extra request through, so 12 keeps us <= 13 of 15
+RATE_LIMIT_EXTENSION = """export default function (pi: any) {
+  const limit = %d, windowMs = 60_000;
+  const sent: number[] = [];
+  pi.on("before_provider_request", async () => {
+    for (;;) {
+      const now = Date.now();
+      while (sent.length && now - sent[0] >= windowMs) sent.shift();
+      if (sent.length < limit) { sent.push(now); return undefined; }
+      await new Promise((r) => setTimeout(r, windowMs - (now - sent[0]) + 250));
+    }
+  });
+}
+""" % RATE_LIMIT_PER_MIN
+PI_SETTINGS = {"retry": {"provider": {"maxRetries": 4, "maxRetryDelayMs": 70000}}}
+
+
 class RoutedPiOptions(PiOptions):
     variant: Literal["A", "B", "best"] = Field(default="best")
     engine: Literal["rules", "arch_router"] = Field(default="rules")
@@ -159,6 +179,14 @@ class RoutedPi(Pi):
         if self.options.max_turns is not None:
             cap = f"--extension {shlex.quote(await self._write_max_turns_extension(environment, self.options.max_turns))} "
 
+        throttle = ""
+        if config in ("A", "best"):
+            ext_path = (_REMOTE_PI_CONFIG_DIR / "rate-limit.ts").as_posix()
+            await self._upload_config_text(environment, content=RATE_LIMIT_EXTENSION, remote_path=ext_path, filename="rate-limit.ts")
+            await self._upload_config_text(environment, content=json.dumps(PI_SETTINGS) + "\n",
+                                           remote_path=(_REMOTE_PI_CONFIG_DIR / "settings.json").as_posix(), filename="settings.json")
+            throttle = f"--extension {shlex.quote(ext_path)} "
+
         thinking = ""
         if config == "B":
             thinking = "--thinking off "
@@ -184,7 +212,7 @@ class RoutedPi(Pi):
                 "pi --print --mode json "
                 f"--session-dir {shlex.quote(str(session_dir))} "
                 f"--provider {shlex.quote(provider)} --model {shlex.quote(model_id)} "
-                f"{thinking}{cap}"
+                f"{thinking}{cap}{throttle}"
                 '3>&- 2>&1; echo "$?" >&3; } | '
                 f"node -e {shlex.quote(_PI_LOG_FILTER)} 3>&- > {log_path}"
                 ") || status=$?; "
