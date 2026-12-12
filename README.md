@@ -63,7 +63,7 @@ Tests: `node --test plugin/tests/core.test.ts` (Node 22.19 or later; 12 tests).
 | PREDICTIONS.md, interim/ | Interim submission (unchanged since the interim) |
 
 ## Credits, and what is mine
-- **Mine:** everything in `plugin/`, `harbor_ext/` and `scripts/`: the routing plugin, policy, switch-cost model, decision records, `/route` and receipt, the Harbor agent with its install, throttle and retry settings, the results and explainer scripts, and all documents. Written with an AI coding assistant (Claude Code) under my direction; the git history shows each change.
+- **Mine:** everything in `plugin/`, `harbor_ext/` and `scripts/`: the routing plugin, policy, switch-cost model, decision records, `/route` and receipt, the Harbor agent with its install, throttle and retry settings, the results and explainer scripts, and all documents. Helped with an AI coding assistant (Claude Code) under my direction; the git history shows each change.
 - **Pi** (`@earendil-works/pi-coding-agent`): used as installed, not copied into this repo. The virtual-model and extension APIs follow Pi's documentation.
 - **Harbor:** `RoutedPi` subclasses Harbor's `Pi` adapter and reuses its trajectory parsing, log filter (`_PI_LOG_FILTER`) and max-turns extension (`_write_max_turns_extension`, used for the 40-turn cap). The shell command in `RoutedPi.run` follows the shape of `Pi.run`.
 - **Node.js** 22.24.0 (linux-x64 tarball from nodejs.org) is uploaded into each task container; it is not in the repo.
